@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useHome } from "./HomeContext";
+import { useLang } from "./LangContext";
 import { Icon } from "./Icons";
 import { waUrl } from "@/lib/data";
 import { normalizeSaudiMobile } from "@/lib/phone";
 
 export default function LeadBanner() {
-  const { t } = useHome();
+  const { t } = useLang();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [ok, setOk] = useState(true);

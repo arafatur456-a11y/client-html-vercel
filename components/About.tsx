@@ -1,19 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import type { CSSProperties } from "react";
-import { useHome } from "./HomeContext";
+import { useLang } from "./LangContext";
 import { Icon } from "./Icons";
 import { FEATURE_GROUPS, IMG, tx } from "@/lib/data";
 
-export default function About() {
-  const { t, lang } = useHome();
+export default function About({ more = "/about", moreLabel }: { more?: string; moreLabel?: string }) {
+  const { t, lang, href } = useLang();
   return (
     <section className="sec" id="about">
       <div className="wrap about">
         <div className="collage">
           {/* The client's renders have transparent wavy edges, so they are shown zoomed in as backgrounds. */}
-          <div className="col-main" role="img" aria-label={t.hero.slides[1]} style={{ backgroundImage: `url(${IMG.front})` }} />
-          <div className="col-sub" role="img" aria-label={t.hero.slides[0]} style={{ backgroundImage: `url(${IMG.angle})` }} />
+          <div className="col-main" role="img" aria-label={t.hero.slides[0]} style={{ backgroundImage: `url(${IMG.front})` }} />
+          <div className="col-sub" role="img" aria-label={t.hero.slides[1]} style={{ backgroundImage: `url(${IMG.angle})` }} />
           <div className="col-badge">
             <b>{t.about.badgeN}</b>
             <span>{t.about.badgeL}</span>
@@ -35,10 +36,10 @@ export default function About() {
               </div>
             ))}
           </div>
-          <a className="btn btn-dark" href="#projects">
-            {t.about.more}
+          <Link className="btn btn-dark" href={href(more)}>
+            {moreLabel ?? t.about.more}
             <Icon name="arrow" size={18} className="flip" />
-          </a>
+          </Link>
         </div>
       </div>
     </section>

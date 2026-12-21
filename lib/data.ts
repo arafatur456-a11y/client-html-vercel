@@ -151,6 +151,13 @@ export const MODELS: Model[] = [
 
 export const modelByKey = (k: ModelKey) => MODELS.find((m) => m.key === k)!;
 
+/** URL slug of a layout: model-a … model-g, roof-1 … roof-4 */
+export const modelSlug = (m: Model) => (m.kind === "roof" ? "roof-" + m.key.slice(1) : "model-" + m.key.toLowerCase());
+export const modelBySlug = (slug: string) => MODELS.find((m) => modelSlug(m) === slug);
+
+export const MIN_AREA = 58;
+export const MAX_AREA = 180;
+
 export function money(n: number, lang: Lang): string {
   const s = String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return lang === "ar" ? s + " ر.س" : "SAR " + s;
@@ -186,6 +193,16 @@ export const TOTAL_UNITS = UNITS.length;
 export const countBy = (s: UnitStatus) => UNITS.filter((u) => u.status === s).length;
 export const availableOf = (k: ModelKey) => UNITS.filter((u) => u.model === k && u.status === "available").length;
 export const unitsOf = (k: ModelKey) => UNITS.filter((u) => u.model === k).length;
+
+export type LayoutStatus = "available" | "reserved" | "sold";
+/** A layout is "available" while any of its units is; "reserved" when none are free but some are only reserved. */
+export function layoutStatus(k: ModelKey): LayoutStatus {
+  const us = UNITS.filter((u) => u.model === k);
+  if (us.some((u) => u.status === "available")) return "available";
+  if (us.some((u) => u.status === "reserved")) return "reserved";
+  return "sold";
+}
+export const MIN_PRICE = Math.min(...MODELS.map((m) => m.price));
 
 export const unitLabel = (id: number, lang: Lang) => (id >= 500 ? (lang === "ar" ? "روف " : "Roof ") + (id - 500) : String(id));
 
@@ -226,7 +243,7 @@ export const FEATURE_GROUPS: { icon: string; title: L; items: L }[] = [
     title: { ar: "التشطيبات والتصميم", en: "Finishes & design" },
     items: {
       ar: "تشطيبات فاخرة، أرضيات 60×120، دهانات جوتن أو الجزيرة، أسقف عالية فندقية، إنارة مانعة للتوهج، دش شاور مطري، كراسي معلّقة، بلكونات وشبابيك واسعة.",
-      en: "Premium finishes, 60×120 floor tiles, Jotun or Al-Jazeera paints, high hotel-style ceilings, anti-glare lighting, rain showers, hanging chairs, wide balconies and windows.",
+      en: "Premium finishes, 60×120 floor tiles, Jotun or Al-Jazeera paints, high hotel-style ceilings, anti-glare lighting, rain showers, wall-hung toilets, wide balconies and windows.",
     },
   },
   {
@@ -252,6 +269,61 @@ export const FEATURE_GROUPS: { icon: string; title: L; items: L }[] = [
       ar: "تمديد 6 مل للغسيل والسخانات والفرن، كابلات إنترنت لكل الغرف، تمديد مكيفات سبليت، عزل حراري للواجهات، عزل مائي لدورات المياه والأسطح.",
       en: "6 mm wiring for laundry, heaters and oven, network cabling in every room, split-AC ducting, thermal façade insulation, waterproofing for bathrooms and roofs.",
     },
+  },
+];
+
+/** The 25 project features from the original page, in its four groups, each with its original icon. */
+type Feature = { icon: string; t: L; s?: L };
+const f = (icon: string, ar: string, en: string, sAr?: string, sEn?: string): Feature => ({
+  icon: `/images/icons/features/${icon}.png`,
+  t: { ar, en },
+  ...(sAr ? { s: { ar: sAr, en: sEn! } } : {}),
+});
+export const FEATURES: { title: L; items: Feature[] }[] = [
+  {
+    title: { ar: "التشطيبات والتصميم", en: "Finishes & design" },
+    items: [
+      f("luxury-finishes", "تشطيبات فاخرة", "Premium finishes"),
+      f("floor-tiles", "أرضيات 60×120", "60×120 floor tiles"),
+      f("paints", "دهانات جوتن أو الجزيرة", "Jotun or Al-Jazeera paints"),
+      f("high-ceilings", "أسقف عالية", "High ceilings", "فندقية", "Hotel-style"),
+      f("anti-glare-lighting", "إنارة مانعة للتوهج", "Anti-glare lighting"),
+      f("rain-shower", "دش شاور مطري", "Rain showers"),
+      f("hanging-chairs", "كراسي معلّقة", "Wall-hung toilets"),
+      f("balconies", "بلكونات وشبابيك", "Balconies and windows", "واسعة", "Wide"),
+    ],
+  },
+  {
+    title: { ar: "ذكي وآمن", en: "Smart & secure" },
+    items: [
+      f("smart-home", "سمارت هوم", "Smart home"),
+      f("smart-entry", "دخول ذكي", "Smart entry"),
+      f("cctv", "كاميرات مراقبة", "CCTV cameras", "للمواقف وكل الأدوار", "Parking and every floor"),
+      f("motion-sensors", "حساسات حركة", "Motion sensors"),
+      f("surround-speakers", "سماعات محيطية", "Surround speakers", "بصالة العائلة", "In the family lounge"),
+    ],
+  },
+  {
+    title: { ar: "مرافق السكان", en: "Residents' amenities" },
+    items: [
+      f("gym", "نادي رياضي", "Gym"),
+      f("residents-lounge", "لاونج للسكان", "Residents' lounge"),
+      f("kids-playroom", "غرفة ألعاب أطفال", "Kids' playroom"),
+      f("elevators", "2 مصاعد", "2 elevators", "فل أوتوماتيك", "Fully automatic"),
+      f("ac-entrance", "مدخل مكيّف", "Air-conditioned entrance"),
+      f("parking", "مواقف مستقلة", "Private parking"),
+      f("water-tanks", "خزانات مستقلة", "Separate water tanks"),
+    ],
+  },
+  {
+    title: { ar: "تمديدات وعزل", en: "Wiring & insulation" },
+    items: [
+      f("power-6mm", "تمديد 6 مل", "6 mm power lines", "لغرف الغسيل والسخانات والفرن", "For laundry, heaters and oven"),
+      f("network-cabling", "تمديد كابلات", "Network cabling", "إنترنت لكل الغرف", "Internet in every room"),
+      f("split-ac", "تمديد مكيفات", "AC piping", "سبليت", "Split units"),
+      f("thermal-insulation", "عزل حراري", "Thermal insulation", "للواجهات", "Facades"),
+      f("waterproofing", "عزل مائي", "Waterproofing", "لدورات المياه والأسطح", "Bathrooms and roofs"),
+    ],
   },
 ];
 
@@ -286,8 +358,11 @@ export const PARTNERS: L[] = [
 
 /* ---------- articles — written from the project facts; review before launch ---------- */
 
-export const ARTICLES: { img: string; tag: L; date: L; read: L; title: L; excerpt: L; href: string }[] = [
+export type Article = { slug: string; img: string; tag: L; date: L; read: L; title: L; excerpt: L; body: { h?: L; p: L }[] };
+
+export const ARTICLES: Article[] = [
   {
+    slug: "north-obhur",
     img: IMG.angle,
     tag: { ar: "الموقع", en: "Location" },
     date: { ar: "14 ديسمبر 2026", en: "14 Dec 2026" },
@@ -297,9 +372,38 @@ export const ARTICLES: { img: string; tag: L; date: L; read: L; title: L; excerp
       ar: "تجمع المنطقة بين سحر الواجهة البحرية وحيوية مدينة تنمو وتتجدد، على بُعد دقائق من الكورنيش وملعب الجوهرة.",
       en: "The area pairs a sea-front setting with a growing, renewing city, minutes from the corniche and Al-Jawhara Stadium.",
     },
-    href: "#map",
+    body: [
+      {
+        p: {
+          ar: "في الجزء الشمالي من جدة، تمتد أبحر الشمالية كواحدة من أكثر المناطق الساحلية تميّزًا في المدينة، حيث يرسم البحر ملامح المكان، وتمنح الطبيعة المشهد اتساعه وهدوءه.",
+          en: "In the north of Jeddah, North Obhur stretches out as one of the city's most distinctive coastal districts, a place shaped by the sea, where nature gives the view its breadth and calm.",
+        },
+      },
+      {
+        h: { ar: "واجهة بحرية ومدينة تتجدد", en: "A waterfront and a city that keeps renewing" },
+        p: {
+          ar: "تجمع المنطقة بين سحر الواجهة البحرية وحيوية مدينة تنمو وتتجدد، لتشكّل وجهة تحمل طابعًا خاصًا، تتناغم فيها أصالة البحر مع ملامح الحياة العصرية، ويظل الأفق فيها جزءًا من هوية المكان.",
+          en: "The district combines the charm of the waterfront with the energy of a growing city, a destination with its own character where the sea's heritage meets modern life and the horizon stays part of the place.",
+        },
+      },
+      {
+        h: { ar: "كل ما تحتاجه على بُعد دقائق", en: "Everything you need, minutes away" },
+        p: {
+          ar: "من مشروع شط في حي اللؤلؤ: 5 دقائق إلى كورنيش أبحر الشمالية، و7 دقائق إلى مجمع الملك عبدالله الطبي، و12 دقيقة إلى ملعب الجوهرة، و15 دقيقة إلى برج جدة، و25 دقيقة إلى مطار الملك عبد العزيز الدولي.",
+          en: "From Shatt in Al Lulu: 5 minutes to North Obhur Corniche, 7 to King Abdullah Medical Complex, 12 to Al-Jawhara Stadium, 15 to Jeddah Tower and 25 to King Abdulaziz International Airport.",
+        },
+      },
+      {
+        h: { ar: "لماذا شط؟", en: "Why Shatt?" },
+        p: {
+          ar: "استلهمنا شَط من البحر، من اتساعه وهدوئه، ومن قدرته على أن يمنح اللحظات العادية معنى استثنائيًا. فجاءت رؤيته لتجمع بين رقيّ السكن وجمال الموقع.",
+          en: "Shatt draws on the sea: its breadth, its calm, and its way of giving ordinary moments extraordinary meaning. The vision brings together refined living and a beautiful location.",
+        },
+      },
+    ],
   },
   {
+    slug: "choose-your-layout",
     img: IMG.floor,
     tag: { ar: "دليل المشتري", en: "Buyer's guide" },
     date: { ar: "7 ديسمبر 2026", en: "7 Dec 2026" },
@@ -309,9 +413,45 @@ export const ARTICLES: { img: string; tag: L; date: L; read: L; title: L; excerp
       ar: "من الاستوديو بمساحة 58 م² إلى الشقة ذات الغرف الثلاث بمساحة 131 م²، قارن المساحات والواجهات والأسعار.",
       en: "From 58 m² studios to 131 m² three-bedroom homes: compare sizes, façades and prices side by side.",
     },
-    href: "#projects",
+    body: [
+      {
+        p: {
+          ar: "تتكرر النماذج السبعة من A إلى G في الأدوار الثاني والثالث والرابع، ويضم الملحق أربعة روفات بأسطحها الخاصة. إليك طريقة سريعة للمقارنة.",
+          en: "The seven models, A to G, repeat on the second, third and fourth floors, and the annex holds four roof homes with private terraces. Here's a quick way to compare them.",
+        },
+      },
+      {
+        h: { ar: "الاستوديوهات: B وC وF", en: "Studios: B, C and F" },
+        p: {
+          ar: "نموذجا B وC بمساحة 58 م² وواجهة غربية على شارع بسعر 225,000 ر.س، ونموذج F بمساحة 70 م² وواجهة داخلية بسعر 210,000 ر.س.",
+          en: "Models B and C are 58 m² with a west, street-facing façade at SAR 225,000; model F is 70 m² with an internal façade at SAR 210,000.",
+        },
+      },
+      {
+        h: { ar: "غرفتان: D وG", en: "Two bedrooms: D and G" },
+        p: {
+          ar: "كلاهما بمساحة 89 م²؛ نموذج D بواجهة غربية على شارع بسعر 319,000 ر.س، ونموذج G بواجهة داخلية بسعر 299,000 ر.س.",
+          en: "Both are 89 m². Model D faces west onto the street at SAR 319,000; model G has an internal façade at SAR 299,000.",
+        },
+      },
+      {
+        h: { ar: "ثلاث غرف: A وE", en: "Three bedrooms: A and E" },
+        p: {
+          ar: "نموذج A بمساحة 131 م² على شارعين بسعر 460,000 ر.س، ونموذج E بمساحة 130 م² بواجهة شمالية بسعر 435,000 ر.س. يضم كل منهما صالة ومطبخًا ومجلس رجال وغرفة ماستر وغرفة نوم وبلكونًا و3 دورات مياه.",
+          en: "Model A is 131 m² on a corner with two streets at SAR 460,000; model E is 130 m² facing north at SAR 435,000. Each has a living room, kitchen, majlis, master bedroom, bedroom, balcony and 3 bathrooms.",
+        },
+      },
+      {
+        h: { ar: "الروفات", en: "Roof homes" },
+        p: {
+          ar: "من 139 إلى 180 م² بأسطح خاصة من 34 إلى 80 م²، وأسعار من 480,000 إلى 640,000 ر.س.",
+          en: "From 139 to 180 m² with private terraces of 34 to 80 m², priced from SAR 480,000 to 640,000.",
+        },
+      },
+    ],
   },
   {
+    slug: "guarantees",
     img: IMG.kitchen,
     tag: { ar: "الجودة", en: "Quality" },
     date: { ar: "30 نوفمبر 2026", en: "30 Nov 2026" },
@@ -321,6 +461,29 @@ export const ARTICLES: { img: string; tag: L; date: L; read: L; title: L; excerp
       ar: "ضمان 25 سنة على القواطع والأفياش، و10 سنوات تأمين التعاونية، و3 سنوات على الإضاءة والسباكة والتكييف.",
       en: "25 years on breakers and sockets, 10 years of Tawuniya insurance, and 3 years on lighting, plumbing and AC.",
     },
-    href: "#faq",
+    body: [
+      {
+        p: {
+          ar: "تأتي كل وحدة في شط بحزمة ضمانات واضحة المدة لكل بند، لتطمئن على بيتك بعد الاستلام.",
+          en: "Every Shatt home comes with a clear warranty period for each item, so you can be confident in your home after handover.",
+        },
+      },
+      {
+        h: { ar: "مدة الضمان لكل بند", en: "Warranty period per item" },
+        p: {
+          ar: "25 سنة على القواطع والأفياش، و10 سنوات تأمين التعاونية، و3 سنوات على الإضاءة والسباكة، و3 سنوات على تمديد التكييف، وسنتان لاتحاد الملاك.",
+          en: "25 years on breakers and sockets, 10 years of Tawuniya insurance, 3 years on lighting and plumbing, 3 years on AC installation, and 2 years of owners' association.",
+        },
+      },
+      {
+        h: { ar: "جودة من الأساس", en: "Quality from the ground up" },
+        p: {
+          ar: "عزل حراري للواجهات، وعزل مائي لدورات المياه والأسطح، وتمديد 6 مل للغسيل والسخانات والفرن، وتمديد مكيفات سبليت وكابلات إنترنت لكل الغرف.",
+          en: "Thermal façade insulation, waterproofing for bathrooms and roofs, 6 mm wiring for laundry, heaters and oven, split-AC ducting and network cabling in every room.",
+        },
+      },
+    ],
   },
 ];
+
+export const articleBySlug = (slug: string) => ARTICLES.find((a) => a.slug === slug);

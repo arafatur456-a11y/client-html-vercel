@@ -19,31 +19,28 @@ npm run typecheck
 
 ## Routes
 
-| URL | Page |
+Every page exists in Arabic (`/ar/...`, right-to-left) and English (`/en/...`, left-to-right). All pages are
+statically generated (42 HTML files). `/` redirects to `/ar`.
+
+| Path (after `/ar` or `/en`) | Page |
 | --- | --- |
-| `/` | redirects to `/ar` |
-| `/ar` | Arabic, right-to-left |
-| `/en` | English, left-to-right |
+| `` (home) | Hero from the client's original page, search bar, stats, map, about teaser, 6 layout cards, process, app, testimonials, articles, lead banner, FAQ, booking form |
+| `/about` | Wasm story, the Shatt project, all 25 features with their icons, guarantees, stats, process |
+| `/projects` | Slider hero (`01 / 04`), summary strip, and the **layouts explorer**: search, status tabs (All / Available / Fully reserved / Sold out), rooms and area filters, Cards / Units / Map views |
+| `/projects/[slug]` | One layout (`model-a` … `model-g`, `roof-1` … `roof-4`): floor plan, price, specs, rooms, its units, booking and WhatsApp buttons, similar layouts |
+| `/units` | Floor-by-floor status of all 30 units, plus the typical-floor and annex plans |
+| `/blog`, `/blog/[slug]` | Article list and full articles |
+| `/contact` | Booking form, sales office with map link, FAQ |
+| anything else | Localized 404 page inside the site layout |
 
-The **EN / ع** switch in the navbar keeps the visitor on the same section (`/ar#faq` → `/en#faq`).
+The navbar and footer live in `app/[lang]/layout.tsx`, so they appear on every page, and every link goes to a real page.
+The **EN / ع** switch keeps the same page, query and hash (`/ar/projects?status=available` → `/en/projects?status=available`).
 
-## Page sections (top to bottom)
+Projects filters are kept in the URL, so a filtered view can be shared or bookmarked:
+`?status=available|reserved|sold`, `?type=studio|2br|3br|roof`, `?area=0..3`, `?q=text`, `?view=units|map`.
 
-1. Sticky navbar (transparent over the hero, solid on scroll; burger menu on mobile)
-2. Hero slider with key figures and 4 thumbnails (`01 / 04`)
-3. Floating search bar → filters the layouts grid
-4. Key stats row
-5. Interactive map (Leaflet + OpenStreetMap) with project and nearby landmarks
-6. About Wasm: image collage, 4 feature cards
-7. Layouts grid (apartments A–G, roofs R1–R4) with filter pills, plan modal, and a **unit status board** (`#units`)
-8. 4-step ownership process
-9. Owners' app promo (store buttons show "coming soon" until links are set)
-10. Testimonials carousel + brand strip
-11. Latest articles
-12. Lead capture banner
-13. FAQ accordion
-14. Contact card with tabbed booking form
-15. Footer with watermark, plus floating WhatsApp button
+The booking form accepts a hand-off from other pages: `/contact?model=A`, `/contact?unit=204`, `/contact?tab=1`
+(0 = book a visit, 1 = price quote, 2 = talk to sales). Clicking an available unit on any units board opens it this way.
 
 Forms have no backend (same as the original page): they validate the name and Saudi mobile number and
 open WhatsApp with a pre-filled message to the sales number.
@@ -56,7 +53,8 @@ open WhatsApp with a pre-filled message to the sales number.
 | Layouts, prices, areas, rooms, floor plans | `MODELS` in `lib/data.ts` |
 | Map pin and landmark coordinates | `PROJECT_COORDS`, `POI` in `lib/data.ts` |
 | Photos used anywhere on the page | `IMG` in `lib/data.ts` (swap a path to replace a photo) |
-| Testimonials, brand strip, articles | `TESTIMONIALS`, `PARTNERS`, `ARTICLES` in `lib/data.ts` |
+| Testimonials, brand strip, articles (with full text) | `TESTIMONIALS`, `PARTNERS`, `ARTICLES` in `lib/data.ts` |
+| The 25 project features and guarantees | `FEATURES`, `GUARANTEES` in `lib/data.ts` |
 | All interface text (AR + EN) and the FAQ | `lib/i18n.ts` |
 | Colours, spacing, typography | tokens at the top of `app/[lang]/globals.css` |
 
@@ -69,7 +67,7 @@ The client's original file did not contain these, so they are clearly marked pla
 - `SITE.fal`, `SITE.wafi` — licence numbers
 - `SITE.social`, `SITE.appStore`, `SITE.googlePlay` — empty (shown as disabled / "coming soon")
 - `TESTIMONIALS` — sample text, visibly labelled "نص توضيحي / Sample text"
-- `ARTICLES` — short teasers written from the project facts; dates are illustrative and links jump to page sections
+- `ARTICLES` — articles written from the project facts; dates are illustrative
 - `PROJECT_COORDS` and `POI` coordinates — approximate
 - `SITE.sold` / `SITE.reserved` and `SITE.sampleStatus` — sample availability
 - Higher-resolution photos: the original renders are 1000 px wide, so the full-bleed hero is slightly soft on large screens

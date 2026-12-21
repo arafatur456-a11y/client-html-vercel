@@ -1,12 +1,12 @@
 "use client";
 
-import { useHome } from "./HomeContext";
+import { useLang } from "./LangContext";
 import { Icon, WhatsAppSvg } from "./Icons";
 import { waUrl } from "@/lib/data";
 import { FAQ } from "@/lib/i18n";
 
 export default function Faq() {
-  const { t, lang } = useHome();
+  const { t, lang } = useLang();
   return (
     <section className="sec sec-alt" id="faq">
       <div className="wrap faq">

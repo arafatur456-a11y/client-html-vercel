@@ -1,11 +1,11 @@
 "use client";
 
-import { useHome } from "./HomeContext";
+import { useLang } from "./LangContext";
 import { AppleSvg, Icon, PlaySvg } from "./Icons";
 import { IMG, SITE, tx, BRAND } from "@/lib/data";
 
 export default function AppPromo() {
-  const { t, lang } = useHome();
+  const { t, lang } = useLang();
   const stores = [
     { href: SITE.appStore, label: t.app.store, icon: <AppleSvg /> },
     { href: SITE.googlePlay, label: t.app.play, icon: <PlaySvg /> },

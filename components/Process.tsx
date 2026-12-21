@@ -1,12 +1,12 @@
 "use client";
 
-import { useHome } from "./HomeContext";
+import { useLang } from "./LangContext";
 import { Icon, type IconName } from "./Icons";
 
 const ICONS: IconName[] = ["search", "eye", "doc", "key"];
 
 export default function Process() {
-  const { t } = useHome();
+  const { t } = useLang();
   return (
     <section className="sec sec-alt" id="process">
       <div className="wrap">

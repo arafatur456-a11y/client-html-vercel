@@ -1,14 +1,14 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useHome, type AreaBand } from "./HomeContext";
+import { KINDS, useLang, type AreaBand } from "./LangContext";
 import { Icon } from "./Icons";
 import { BRAND, KIND_LABEL, tx, type Kind } from "@/lib/data";
 
-const KINDS: Kind[] = ["studio", "2br", "3br", "roof"];
-
 export default function SearchBar() {
-  const { t, lang, setFilter, scrollTo } = useHome();
+  const { t, lang, href } = useLang();
+  const router = useRouter();
   const [kind, setKind] = useState<Kind | "all">("all");
   const [area, setArea] = useState<AreaBand>("");
 
@@ -19,8 +19,11 @@ export default function SearchBar() {
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
-          setFilter({ kind, area });
-          scrollTo("projects");
+          const q = new URLSearchParams();
+          if (kind !== "all") q.set("type", kind);
+          if (area) q.set("area", area);
+          const qs = q.toString();
+          router.push(href("/projects" + (qs ? "?" + qs : "")) + "#list");
         }}
       >
         <label className="sf">

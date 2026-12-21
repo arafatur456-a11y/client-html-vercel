@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useHome } from "./HomeContext";
+import { useLang } from "./LangContext";
 import { Icon } from "./Icons";
-import { IMG, MODELS, TOTAL_UNITS, countBy } from "@/lib/data";
+import { IMG, MAX_AREA, MIN_AREA, TOTAL_UNITS, countBy } from "@/lib/data";
 
 const SLIDES = [
   { img: IMG.angle, pos: "center 55%" },
@@ -12,11 +13,9 @@ const SLIDES = [
   { img: IMG.living, pos: "center 60%" },
 ];
 
-const minArea = Math.min(...MODELS.map((m) => m.area));
-const maxArea = Math.max(...MODELS.map((m) => m.area));
-
-export default function Hero() {
-  const { t, lang } = useHome();
+/** Full-bleed slider hero (formerly the home hero), now heading the Projects page. */
+export default function ProjectsHero() {
+  const { t, lang, href } = useLang();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -31,16 +30,17 @@ export default function Hero() {
   return (
     <section className="hero" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       {SLIDES.map((s, k) => (
-        <div
-          key={s.img}
-          className={"hero-bg" + (k === i ? " is-on" : "")}
-          style={{ backgroundImage: `url(${s.img})`, backgroundPosition: s.pos }}
-          aria-hidden="true"
-        />
+        <div key={s.img} className={"hero-bg" + (k === i ? " is-on" : "")} style={{ backgroundImage: `url(${s.img})`, backgroundPosition: s.pos }} aria-hidden="true" />
       ))}
       <div className="hero-shade" aria-hidden="true" />
       <div className="wrap hero-in">
         <div className="hero-copy">
+          <nav className="crumbs" aria-label="breadcrumb">
+            <ol>
+              <li><Link href={href("/")}>{t.crumbs.home}</Link></li>
+              <li><span aria-current="page">{t.nav.projects}</span></li>
+            </ol>
+          </nav>
           <span className="badge badge-glass">
             <i className="dot" /> {t.hero.badge}
           </span>
@@ -50,30 +50,19 @@ export default function Hero() {
           </h1>
           <p className="hero-desc">{t.hero.desc}</p>
           <dl className="hero-specs">
-            <div>
-              <dt>{t.hero.units}</dt>
-              <dd>{TOTAL_UNITS}</dd>
-            </div>
-            <div>
-              <dt>{t.hero.available}</dt>
-              <dd>{countBy("available")}</dd>
-            </div>
-            <div>
-              <dt>{t.hero.area}</dt>
-              <dd dir="ltr">
-                {minArea}–{maxArea}
-              </dd>
-            </div>
+            <div><dt>{t.hero.units}</dt><dd>{TOTAL_UNITS}</dd></div>
+            <div><dt>{t.hero.available}</dt><dd>{countBy("available")}</dd></div>
+            <div><dt>{t.hero.area}</dt><dd dir="ltr">{MIN_AREA}–{MAX_AREA}</dd></div>
           </dl>
           <div className="hero-cta">
-            <a className="btn btn-brass" href="#projects">
+            <a className="btn btn-brass" href="#list">
               {t.hero.explore}
               <Icon name="arrow" size={18} className="flip" />
             </a>
-            <a className="btn btn-glass" href="#contact">
+            <Link className="btn btn-glass" href={href("/contact")}>
               <Icon name="calendar" size={18} />
               {t.hero.viewing}
-            </a>
+            </Link>
           </div>
         </div>
         <div className="hero-strip">
@@ -82,14 +71,7 @@ export default function Hero() {
           </div>
           <div className="hero-thumbs">
             {SLIDES.map((s, k) => (
-              <button
-                key={s.img}
-                type="button"
-                className={"thumb" + (k === i ? " is-on" : "")}
-                aria-label={`${t.hero.slideLabel}: ${t.hero.slides[k]}`}
-                aria-pressed={k === i}
-                onClick={() => setI(k)}
-              >
+              <button key={s.img} type="button" className={"thumb" + (k === i ? " is-on" : "")} aria-label={`${t.hero.slideLabel}: ${t.hero.slides[k]}`} aria-pressed={k === i} onClick={() => setI(k)}>
                 <span className="thumb-img" style={{ backgroundImage: `url(${s.img})` }} />
                 <span className="thumb-txt">
                   <small>{lang === "ar" ? "شط" : "Shatt"}</small>

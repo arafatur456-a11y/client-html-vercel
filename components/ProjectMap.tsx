@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Map as LMap, Marker } from "leaflet";
-import { useHome } from "./HomeContext";
+import { useLang } from "./LangContext";
 import { Icon, PoiSvg } from "./Icons";
 import { BRAND, IMG, POI, PROJECT_COORDS, SITE, TOTAL_UNITS, countBy, tx } from "@/lib/data";
 
-export default function ProjectMap() {
-  const { t, lang } = useHome();
+export default function ProjectMap({ bare = false }: { bare?: boolean }) {
+  const { t, lang } = useLang();
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<LMap | null>(null);
   const markers = useRef<Marker[]>([]);
@@ -53,19 +53,7 @@ export default function ProjectMap() {
     }
   };
 
-  return (
-    <section className="sec sec-alt" id="map">
-      <div className="wrap">
-        <div className="head head-row">
-          <div>
-            <span className="eyebrow">{t.map.eyebrow}</span>
-            <h2>{t.map.title}</h2>
-            <p>{t.map.lead}</p>
-          </div>
-          <a className="link" href={SITE.mapUrl} target="_blank" rel="noopener">
-            <Icon name="pin" size={16} /> {t.map.open}
-          </a>
-        </div>
+  const box_ = (
         <div className="mapbox">
           <div className="map-list">
             <button type="button" className={"ml-item ml-project" + (active === -1 ? " is-on" : "")} onClick={() => focus(-1)}>
@@ -97,6 +85,22 @@ export default function ProjectMap() {
           </div>
           <div className="map-canvas" ref={box} role="region" aria-label={t.map.title} />
         </div>
+  );
+  if (bare) return box_;
+  return (
+    <section className="sec sec-alt" id="map">
+      <div className="wrap">
+        <div className="head head-row">
+          <div>
+            <span className="eyebrow">{t.map.eyebrow}</span>
+            <h2>{t.map.title}</h2>
+            <p>{t.map.lead}</p>
+          </div>
+          <a className="link" href={SITE.mapUrl} target="_blank" rel="noopener">
+            <Icon name="pin" size={16} /> {t.map.open}
+          </a>
+        </div>
+        {box_}
       </div>
     </section>
   );

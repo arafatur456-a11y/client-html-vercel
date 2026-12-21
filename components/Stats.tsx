@@ -1,9 +1,9 @@
 "use client";
 
-import { useHome } from "./HomeContext";
+import { useLang } from "./LangContext";
 
 export default function Stats() {
-  const { t } = useHome();
+  const { t } = useLang();
   return (
     <section className="stats-sec">
       <div className="wrap stats">
