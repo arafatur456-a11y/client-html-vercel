@@ -2,6 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { IBM_Plex_Sans_Arabic, Reem_Kufi } from "next/font/google";
 import { LANGS, type Lang } from "@/lib/data";
+import { LangProvider } from "@/components/LangContext";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import Motion from "@/components/Motion";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
@@ -47,10 +51,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const m = META[(lang as Lang) in META ? (lang as Lang) : "ar"];
   return {
     metadataBase: new URL(siteUrl),
-    title: m.title,
+    title: { default: m.title, template: `%s · ${m.title}` },
     description: m.description,
     icons: { icon: "/images/brand/wasm-symbol.png" },
-    alternates: { canonical: `/${lang}`, languages: { ar: "/ar", en: "/en" } },
+    alternates: { canonical: `/${lang}`, languages: { ar: "/ar", en: "/en", "x-default": "/ar" } },
     openGraph: { title: m.title, description: m.description, locale: m.og, type: "website", images: ["/images/renders/building-front.webp"] },
   };
 }
@@ -67,7 +71,15 @@ export default async function RootLayout({ children, params }: { children: React
   if (!LANGS.includes(lang as Lang)) notFound();
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`${plexArabic.variable} ${reemKufi.variable}`}>
-      <body>{children}</body>
+      <body>
+        <LangProvider lang={lang as Lang}>
+          <a className="skip" href="#main">{lang === "ar" ? "انتقل إلى المحتوى" : "Skip to content"}</a>
+          <Navbar />
+          <main id="main">{children}</main>
+          <Footer />
+          <Motion />
+        </LangProvider>
+      </body>
     </html>
   );
 }

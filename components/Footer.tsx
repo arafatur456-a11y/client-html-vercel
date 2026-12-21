@@ -1,6 +1,7 @@
 "use client";
 
-import { useHome } from "./HomeContext";
+import Link from "next/link";
+import { useLang } from "./LangContext";
 import { Icon, SocialSvg, WhatsAppSvg } from "./Icons";
 import { BRAND, IMG, SITE, fmtPhone, tx, waUrl, type SocialKey } from "@/lib/data";
 
@@ -8,19 +9,19 @@ const SOCIAL: SocialKey[] = ["x", "instagram", "snapchat", "tiktok"];
 const SOCIAL_LABEL: Record<SocialKey, string> = { x: "X", instagram: "Instagram", snapchat: "Snapchat", tiktok: "TikTok" };
 
 export default function Footer() {
-  const { t, lang } = useHome();
+  const { t, lang, href } = useLang();
   const quick: [string, string][] = [
-    ["#about", t.nav.about],
-    ["#projects", t.nav.projects],
-    ["#units", t.nav.units],
-    ["#articles", t.nav.blog],
-    ["#contact", t.nav.contact],
+    [href("/about"), t.nav.about],
+    [href("/projects"), t.nav.projects],
+    [href("/units"), t.nav.units],
+    [href("/blog"), t.nav.blog],
+    [href("/contact"), t.nav.contact],
   ];
   const services: [string, string, boolean][] = [
-    ["#contact", t.footer.serviceLinks[0], false],
-    ["#contact", t.footer.serviceLinks[1], false],
-    ["#faq", t.footer.serviceLinks[2], false],
-    [SITE.tourUrl || "#contact", t.footer.serviceLinks[3], !!SITE.tourUrl],
+    [href("/contact?tab=0") + "#book", t.footer.serviceLinks[0], false],
+    [href("/contact?tab=1") + "#book", t.footer.serviceLinks[1], false],
+    [href("/") + "#faq", t.footer.serviceLinks[2], false],
+    [SITE.tourUrl || href("/contact"), t.footer.serviceLinks[3], !!SITE.tourUrl],
   ];
   const wa = waUrl(t.waHello);
 
@@ -51,13 +52,13 @@ export default function Footer() {
             </div>
             <nav aria-label={t.footer.quick}>
               <h3>{t.footer.quick}</h3>
-              <ul>{quick.map(([h, l]) => <li key={h}><a href={h}>{l}</a></li>)}</ul>
+              <ul>{quick.map(([h, l]) => <li key={h}><Link href={h}>{l}</Link></li>)}</ul>
             </nav>
             <nav aria-label={t.footer.services}>
               <h3>{t.footer.services}</h3>
               <ul>
                 {services.map(([h, l, ext]) => (
-                  <li key={l}><a href={h} {...(ext ? { target: "_blank", rel: "noopener" } : {})}>{l}</a></li>
+                  <li key={l}>{ext ? <a href={h} target="_blank" rel="noopener">{l}</a> : <Link href={h}>{l}</Link>}</li>
                 ))}
               </ul>
             </nav>

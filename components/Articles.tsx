@@ -1,39 +1,50 @@
 "use client";
 
-import { useHome } from "./HomeContext";
+import Link from "next/link";
+import { useLang } from "./LangContext";
 import { Icon } from "./Icons";
-import { ARTICLES, tx } from "@/lib/data";
+import { ARTICLES, tx, type Article } from "@/lib/data";
 
-export default function Articles() {
-  const { t, lang } = useHome();
+export default function Articles({ items = ARTICLES, heading = true, title }: { items?: Article[]; heading?: boolean; title?: string }) {
+  const { t, lang, href } = useLang();
   return (
     <section className="sec" id="articles">
       <div className="wrap">
-        <div className="head head-row">
-          <div>
-            <span className="eyebrow">{t.articles.eyebrow}</span>
-            <h2>{t.articles.title}</h2>
-            <p>{t.articles.lead}</p>
+        {heading && (
+          <div className="head head-row">
+            <div>
+              <span className="eyebrow">{t.articles.eyebrow}</span>
+              <h2>{title ?? t.articles.title}</h2>
+              {!title && <p>{t.articles.lead}</p>}
+            </div>
+            {!title && (
+              <Link className="link" href={href("/blog")}>
+                {t.articles.all} <Icon name="arrow" size={16} className="flip" />
+              </Link>
+            )}
           </div>
-        </div>
+        )}
         <div className="agrid">
-          {ARTICLES.map((a) => (
+          {items.map((a) => {
+            const link = href("/blog/" + a.slug);
+            return (
             <article className="acard" key={a.title.en}>
-              <a href={a.href} className="acard-img" tabIndex={-1} aria-hidden="true">
+              <Link href={link} className="acard-img" tabIndex={-1} aria-hidden="true">
                 <img src={a.img} alt="" loading="lazy" />
                 <span className="badge badge-light">{tx(a.tag, lang)}</span>
-              </a>
+              </Link>
               <div className="acard-body">
                 <div className="meta">
                   <span><Icon name="calendar" size={14} /> {tx(a.date, lang)}</span>
                   <span><Icon name="clock" size={14} /> {tx(a.read, lang)}</span>
                 </div>
-                <h3><a href={a.href}>{tx(a.title, lang)}</a></h3>
+                <h3><Link href={link}>{tx(a.title, lang)}</Link></h3>
                 <p>{tx(a.excerpt, lang)}</p>
-                <a className="link" href={a.href}>{t.articles.read} <Icon name="arrow" size={16} className="flip" /></a>
+                <Link className="link" href={link}>{t.articles.read} <Icon name="arrow" size={16} className="flip" /></Link>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

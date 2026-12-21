@@ -1,12 +1,12 @@
 "use client";
 
 import { useRef } from "react";
-import { useHome } from "./HomeContext";
+import { useLang } from "./LangContext";
 import { Icon } from "./Icons";
 import { PARTNERS, TESTIMONIALS, tx } from "@/lib/data";
 
 export default function Testimonials() {
-  const { t, lang } = useHome();
+  const { t, lang } = useLang();
   const track = useRef<HTMLDivElement>(null);
 
   const move = (dir: 1 | -1) => {

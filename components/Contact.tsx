@@ -1,14 +1,44 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useHome } from "./HomeContext";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
+import { useLang } from "./LangContext";
 import { Icon, WhatsAppSvg } from "./Icons";
-import { IMG, MODELS, SITE, fmtPhone, modelByKey, tx, unitLabel, waUrl, type ModelKey } from "@/lib/data";
+import { IMG, MODELS, SITE, UNITS, fmtPhone, modelByKey, tx, unitLabel, waUrl, type ModelKey } from "@/lib/data";
 import { normalizeSaudiMobile } from "@/lib/phone";
 
-export default function Contact() {
-  const { t, lang, model, setModel, unit, setUnit } = useHome();
-  const [tab, setTab] = useState(0);
+type Init = { model?: ModelKey; unit?: number; tab?: number };
+
+function readInit(sp: URLSearchParams | null): Init {
+  const m = sp?.get("model");
+  const u = Number(sp?.get("unit"));
+  const tab = Number(sp?.get("tab"));
+  const unit = UNITS.find((x) => x.id === u && x.status === "available");
+  return {
+    model: MODELS.some((x) => x.key === m) ? (m as ModelKey) : unit?.model ?? undefined,
+    unit: unit?.id,
+    tab: [0, 1, 2].includes(tab) ? tab : undefined,
+  };
+}
+
+function FromUrl({ id }: { id: string }) {
+  return <ContactCard id={id} init={readInit(useSearchParams())} />;
+}
+
+/** Contact & booking card. Accepts ?model=A&unit=204&tab=1 so other pages can hand off a selection. */
+export default function Contact({ id = "contact" }: { id?: string }) {
+  return (
+    <Suspense fallback={<ContactCard id={id} init={{}} />}>
+      <FromUrl id={id} />
+    </Suspense>
+  );
+}
+
+function ContactCard({ id, init }: { id: string; init: Init }) {
+  const { t, lang } = useLang();
+  const [model, setModel] = useState<ModelKey>(init.model ?? "A");
+  const [unit, setUnit] = useState<number | null>(init.unit ?? null);
+  const [tab, setTab] = useState(init.tab ?? 0);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [date, setDate] = useState("");
@@ -42,7 +72,7 @@ export default function Contact() {
   ];
 
   return (
-    <section className="sec" id="contact">
+    <section className="sec" id={id}>
       <div className="wrap">
         <div className="ccard">
           <div className="c-info" style={{ backgroundImage: `linear-gradient(180deg, rgba(11,37,49,.86), rgba(11,37,49,.96)), url(${IMG.angle})` }}>
