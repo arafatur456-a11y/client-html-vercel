@@ -1,0 +1,19 @@
+"use client";
+
+import { useHome } from "./HomeContext";
+
+export default function Stats() {
+  const { t } = useHome();
+  return (
+    <section className="stats-sec">
+      <div className="wrap stats">
+        {t.stats.map((s) => (
+          <div className="stat" key={s.l}>
+            <b>{s.n}</b>
+            <span>{s.l}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
