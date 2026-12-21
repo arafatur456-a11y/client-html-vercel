@@ -1,40 +1,62 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState, type CSSProperties } from "react";
+import { useReducedMotion } from "@/lib/motion";
 import { useLang } from "./LangContext";
 import { Icon } from "./Icons";
-import { IMG, MAX_AREA, MIN_AREA, TOTAL_UNITS, countBy } from "@/lib/data";
+import { GUARANTEES, FEATURES, IMG, MAX_AREA, MIN_AREA, MODELS, TOTAL_UNITS, countBy, money, type Lang } from "@/lib/data";
 
-const SLIDES = [
-  { img: IMG.angle, pos: "center 55%" },
-  { img: IMG.front, pos: "center 40%" },
-  { img: IMG.kitchen, pos: "center 50%" },
-  { img: IMG.living, pos: "center 60%" },
+/** How long each slide stays up; the progress bar in the active thumbnail fills over this time. */
+const DURATION = 6000;
+
+const apts = MODELS.filter((m) => m.kind !== "roof");
+const roofs = MODELS.filter((m) => m.kind === "roof");
+const range = (ms: typeof MODELS) => `${Math.min(...ms.map((m) => m.area))}–${Math.max(...ms.map((m) => m.area))}`;
+const from = (ms: typeof MODELS) => Math.min(...ms.map((m) => m.price));
+const featureCount = FEATURES.reduce((n, g) => n + g.items.length, 0);
+const longest = Math.max(...GUARANTEES.map((g) => +g.years));
+
+/** Slide images, metrics and links; all text comes from `t.hero.items` in lib/i18n.ts. */
+const SLIDES: { img: string; pos: string; metrics: (lang: Lang) => string[]; cta: string; cta2: string }[] = [
+  { img: IMG.front, pos: "center 40%", metrics: () => [String(TOTAL_UNITS), String(countBy("available")), `${MIN_AREA}–${MAX_AREA}`], cta: "#list", cta2: "/contact" },
+  { img: IMG.angle, pos: "center 55%", metrics: (l) => [String(apts.length), range(apts), money(from(apts), l)], cta: "/units", cta2: "/contact?model=A" },
+  { img: IMG.living, pos: "center 60%", metrics: (l) => [String(roofs.length), range(roofs), money(from(roofs), l)], cta: "?type=roof#list", cta2: "/contact?model=R1" },
+  { img: IMG.kitchen, pos: "center 50%", metrics: () => [String(featureCount), String(longest), "10"], cta: "/about#features", cta2: "/contact" },
 ];
 
-/** Full-bleed slider hero (formerly the home hero), now heading the Projects page. */
+/** Auto-playing project slider heading the Projects page. */
 export default function ProjectsHero() {
   const { t, lang, href } = useLang();
   const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hover, setHover] = useState(false);
+  const still = useReducedMotion(); // no auto-advance for reduced-motion visitors
 
-  useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => setI((x) => (x + 1) % SLIDES.length), 6000);
-    return () => window.clearInterval(id);
-  }, [paused]);
-
+  const s = SLIDES[i];
+  const copy = t.hero.items[i];
+  const metrics = s.metrics(lang);
   const pad = (n: number) => String(n).padStart(2, "0");
+  const next = () => setI((x) => (x + 1) % SLIDES.length);
+  const link = (to: string) => (to.startsWith("#") ? to : to.startsWith("?") ? href("/projects") + to : href(to));
 
   return (
-    <section className="hero" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      {SLIDES.map((s, k) => (
-        <div key={s.img} className={"hero-bg" + (k === i ? " is-on" : "")} style={{ backgroundImage: `url(${s.img})`, backgroundPosition: s.pos }} aria-hidden="true" />
-      ))}
+    <section
+      className={"hero" + (hover ? " is-paused" : "") + (still ? " is-still" : "")}
+      style={{ "--slide-ms": `${DURATION}ms` } as CSSProperties}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      onFocus={() => setHover(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setHover(false)}
+      aria-roledescription="carousel"
+    >
+      <div className="hero-par" data-parallax="0.3" aria-hidden="true">
+        {SLIDES.map((sl, k) => (
+          <div key={sl.img} className={"hero-bg" + (k === i ? " is-on" : "")} style={{ backgroundImage: `url(${sl.img})`, backgroundPosition: sl.pos }} />
+        ))}
+      </div>
       <div className="hero-shade" aria-hidden="true" />
       <div className="wrap hero-in">
-        <div className="hero-copy">
+        <div className="hero-copy" key={i}>
           <nav className="crumbs" aria-label="breadcrumb">
             <ol>
               <li><Link href={href("/")}>{t.crumbs.home}</Link></li>
@@ -44,24 +66,34 @@ export default function ProjectsHero() {
           <span className="badge badge-glass">
             <i className="dot" /> {t.hero.badge}
           </span>
-          <h1>
-            {t.hero.title}
-            <span>{t.hero.sub}</span>
+          <h1 className="hero-swap">
+            {copy.title}
+            <span>{copy.sub}</span>
           </h1>
-          <p className="hero-desc">{t.hero.desc}</p>
-          <dl className="hero-specs">
-            <div><dt>{t.hero.units}</dt><dd>{TOTAL_UNITS}</dd></div>
-            <div><dt>{t.hero.available}</dt><dd>{countBy("available")}</dd></div>
-            <div><dt>{t.hero.area}</dt><dd dir="ltr">{MIN_AREA}–{MAX_AREA}</dd></div>
+          <p className="hero-desc hero-swap">{copy.desc}</p>
+          <dl className="hero-specs hero-swap">
+            {metrics.map((v, k) => (
+              <div key={copy.metrics[k]}>
+                <dt>{copy.metrics[k]}</dt>
+                <dd dir={/^\d+–\d+$/.test(v) ? "ltr" : undefined}>{v}</dd>
+              </div>
+            ))}
           </dl>
-          <div className="hero-cta">
-            <a className="btn btn-brass" href="#list">
-              {t.hero.explore}
-              <Icon name="arrow" size={18} className="flip" />
-            </a>
-            <Link className="btn btn-glass" href={href("/contact")}>
+          <div className="hero-cta hero-swap">
+            {s.cta.startsWith("#") ? (
+              <a className="btn btn-brass" href={s.cta}>
+                {copy.cta}
+                <Icon name="arrow" size={18} className="flip" />
+              </a>
+            ) : (
+              <Link className="btn btn-brass" href={link(s.cta)}>
+                {copy.cta}
+                <Icon name="arrow" size={18} className="flip" />
+              </Link>
+            )}
+            <Link className="btn btn-glass" href={link(s.cta2)}>
               <Icon name="calendar" size={18} />
-              {t.hero.viewing}
+              {copy.cta2}
             </Link>
           </div>
         </div>
@@ -69,14 +101,30 @@ export default function ProjectsHero() {
           <div className="hero-count" aria-live="polite">
             <b>{pad(i + 1)}</b> / {pad(SLIDES.length)}
           </div>
-          <div className="hero-thumbs">
-            {SLIDES.map((s, k) => (
-              <button key={s.img} type="button" className={"thumb" + (k === i ? " is-on" : "")} aria-label={`${t.hero.slideLabel}: ${t.hero.slides[k]}`} aria-pressed={k === i} onClick={() => setI(k)}>
-                <span className="thumb-img" style={{ backgroundImage: `url(${s.img})` }} />
+          <div className="hero-thumbs" role="tablist" aria-label={t.hero.slideLabel}>
+            {SLIDES.map((sl, k) => (
+              <button
+                key={sl.img}
+                type="button"
+                role="tab"
+                className={"thumb" + (k === i ? " is-on" : "")}
+                aria-selected={k === i}
+                aria-label={`${t.hero.slideLabel} ${k + 1}: ${t.hero.items[k].name}`}
+                onClick={() => setI(k)}
+              >
+                <span className="thumb-img" style={{ backgroundImage: `url(${sl.img})` }} />
                 <span className="thumb-txt">
-                  <small>{lang === "ar" ? "شط" : "Shatt"}</small>
-                  {t.hero.slides[k]}
+                  <small>
+                    <Icon name="pin" size={11} /> {t.hero.loc}
+                  </small>
+                  {t.hero.items[k].name}
                 </span>
+                {k === i && (
+                  /* Keyed on the slide so the bar restarts from empty on every change. */
+                  <span className="thumb-bar" key={i} aria-hidden="true">
+                    <i onAnimationEnd={next} />
+                  </span>
+                )}
               </button>
             ))}
           </div>

@@ -18,7 +18,8 @@ export default function PageHeader({
 }) {
   const t = DICT[lang];
   return (
-    <section className="phead" style={{ backgroundImage: `url(${image})` }}>
+    <section className="phead">
+      <div className="phead-bg" data-parallax="0.35" aria-hidden="true" style={{ backgroundImage: `url(${image})` }} />
       <div className="wrap phead-in">
         <nav className="crumbs" aria-label="breadcrumb">
           <ol>

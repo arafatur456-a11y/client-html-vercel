@@ -1,6 +1,7 @@
 "use client";
 
 import { useLang } from "./LangContext";
+import CountUp from "./CountUp";
 
 export default function Stats() {
   const { t } = useLang();
@@ -9,7 +10,7 @@ export default function Stats() {
       <div className="wrap stats">
         {t.stats.map((s) => (
           <div className="stat" key={s.l}>
-            <b>{s.n}</b>
+            <b>{/^\d+$/.test(s.n) ? <CountUp to={+s.n} /> : s.n}</b>
             <span>{s.l}</span>
           </div>
         ))}

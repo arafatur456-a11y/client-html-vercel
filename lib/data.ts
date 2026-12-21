@@ -235,6 +235,21 @@ export const POI: { name: L; icon: PoiIcon; time: L; coords: [number, number] }[
   { name: { ar: "مطار الملك عبد العزيز الدولي", en: "King Abdulaziz International Airport" }, icon: "plane", time: { ar: "25 دقيقة", en: "25 min" }, coords: [21.6796, 39.1565] },
 ];
 
+/** Projects shown on the map. Add an entry here (with its own status and coordinates) when Wasm launches another project. */
+export type ProjectStatus = "available" | "development" | "sold";
+export type MapProject = { id: string; name: L; district: L; status: ProjectStatus; coords: [number, number]; img: string; href: string };
+export const MAP_PROJECTS: MapProject[] = [
+  {
+    id: "shatt",
+    name: { ar: "مشروع شط", en: "Shatt" },
+    district: { ar: "حي اللؤلؤ، أبحر الشمالية، جدة", en: "Al Lulu, North Obhur, Jeddah" },
+    status: "available",
+    coords: PROJECT_COORDS,
+    img: IMG.front,
+    href: "/projects",
+  },
+];
+
 /* ---------- features (from the original 25-feature list) ---------- */
 
 export const FEATURE_GROUPS: { icon: string; title: L; items: L }[] = [

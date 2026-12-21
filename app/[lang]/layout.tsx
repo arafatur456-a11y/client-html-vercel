@@ -5,6 +5,7 @@ import { LANGS, type Lang } from "@/lib/data";
 import { LangProvider } from "@/components/LangContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import Motion from "@/components/Motion";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
@@ -76,6 +77,7 @@ export default async function RootLayout({ children, params }: { children: React
           <Navbar />
           <main id="main">{children}</main>
           <Footer />
+          <Motion />
         </LangProvider>
       </body>
     </html>

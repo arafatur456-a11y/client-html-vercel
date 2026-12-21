@@ -1,40 +1,123 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { Map as LMap, Marker } from "leaflet";
 import { useLang } from "./LangContext";
 import { Icon, PoiSvg } from "./Icons";
-import { BRAND, IMG, POI, PROJECT_COORDS, SITE, TOTAL_UNITS, countBy, tx } from "@/lib/data";
+import { MAP_PROJECTS, MAX_AREA, MIN_AREA, MIN_PRICE, MODELS, POI, SITE, TOTAL_UNITS, countBy, money, tx, type MapProject, type ProjectStatus } from "@/lib/data";
+import { prefersReducedMotion } from "@/lib/motion";
+
+/** Items in the side list, in order: Wasm projects first, then nearby landmarks. */
+type Item = { kind: "project"; p: MapProject } | { kind: "poi"; p: (typeof POI)[number] };
+const ITEMS: Item[] = [...MAP_PROJECTS.map((p) => ({ kind: "project" as const, p })), ...POI.map((p) => ({ kind: "poi" as const, p }))];
+const STATUSES: ProjectStatus[] = ["available", "development", "sold"];
+const BADGE: Record<ProjectStatus, string> = { available: "badge-ok", development: "badge-warn", sold: "badge-muted" };
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export default function ProjectMap({ bare = false }: { bare?: boolean }) {
-  const { t, lang } = useLang();
-  const box = useRef<HTMLDivElement>(null);
+  const { t, lang, href } = useLang();
+  const router = useRouter();
+  const canvas = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const map = useRef<LMap | null>(null);
   const markers = useRef<Marker[]>([]);
-  const [active, setActive] = useState(-1); // -1 = project, 0..n = POI
+  const [active, setActive] = useState(0);
+  const focusRef = useRef<(k: number, fromMap: boolean) => void>(() => {});
+
+  /** Rich popup card for a project pin; a plain one for landmarks. */
+  const popupHtml = (it: Item) => {
+    if (it.kind === "poi") {
+      return `<div class="mp mp-poi"><b>${esc(tx(it.p.name, lang))}</b><span>${esc(t.map.landmark)} · ${esc(tx(it.p.time, lang))} ${esc(t.map.drive)}</span></div>`;
+    }
+    const p = it.p;
+    const specs = [
+      `${TOTAL_UNITS} ${t.map.units}`,
+      `${countBy("available")} ${t.map.availableN}`,
+      `${MODELS.length} ${t.map.layouts}`,
+      `<span dir="ltr">${MIN_AREA}–${MAX_AREA} m²</span>`,
+    ];
+    return `<div class="mp">
+      <div class="mp-img" style="background-image:url(${p.img})"><span class="badge ${BADGE[p.status]}"><i class="dot"></i> ${esc(t.map.status[p.status])}</span></div>
+      <div class="mp-body">
+        <b>${esc(tx(p.name, lang))}</b>
+        <small>${esc(tx(p.district, lang))}</small>
+        <ul>${specs.map((x) => `<li>${x.startsWith("<") ? x : esc(x)}</li>`).join("")}</ul>
+        <div class="mp-foot"><span>${esc(t.map.from)} <b>${esc(money(MIN_PRICE, lang))}</b></span>
+        <a class="btn btn-brass btn-sm" data-nav href="${href(p.href)}">${esc(t.map.details)}</a></div>
+      </div>
+    </div>`;
+  };
+
+  const focus = (k: number, fromMap: boolean) => {
+    setActive(k);
+    const m = map.current;
+    const mk = markers.current[k];
+    markers.current.forEach((x, j) => x.getElement()?.classList.toggle("is-active", j === k));
+    if (m && mk) {
+      const target = mk.getLatLng();
+      const zoom = Math.max(m.getZoom(), ITEMS[k].kind === "project" ? 14 : 13);
+      if (fromMap || prefersReducedMotion()) {
+        mk.openPopup();
+      } else {
+        m.closePopup();
+        m.once("moveend", () => mk.openPopup());
+        m.flyTo(target, zoom, { duration: 0.9 });
+      }
+    }
+    // Keep the matching card visible inside the list without scrolling the page.
+    const el = list.current?.querySelector<HTMLElement>(`[data-k="${k}"]`);
+    const box = list.current;
+    if (el && box) {
+      const top = el.offsetTop - box.offsetTop;
+      const vertical = box.scrollHeight > box.clientHeight;
+      if (vertical && (top < box.scrollTop || top + el.offsetHeight > box.scrollTop + box.clientHeight)) {
+        box.scrollTo({ top: top - 12, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      }
+    }
+  };
+
+  // Leaflet's click handlers are bound once; point them at the latest `focus`.
+  useEffect(() => {
+    focusRef.current = focus;
+  });
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       const L = (await import("leaflet")).default;
-      if (cancelled || !box.current || map.current) return;
-      const m = L.map(box.current, { scrollWheelZoom: false, zoomControl: true, attributionControl: true }).setView(PROJECT_COORDS, 12);
+      if (cancelled || !canvas.current || map.current) return;
+      const m = L.map(canvas.current, { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 18,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(m);
-      const pin = (cls: string) =>
-        L.divIcon({ className: "", html: `<span class="pin ${cls}" aria-hidden="true"></span>`, iconSize: [30, 38], iconAnchor: [15, 36], tooltipAnchor: [0, -30] });
-      const proj = L.marker(PROJECT_COORDS, { icon: pin("pin-project"), zIndexOffset: 1000, title: tx(BRAND.project, lang) })
-        .addTo(m)
-        .bindTooltip(tx(BRAND.project, lang), { direction: "top", permanent: true, className: "pin-tip" });
-      const pois = POI.map((p) =>
-        L.marker(p.coords, { icon: pin("pin-poi"), title: tx(p.name, lang) })
+      markers.current = ITEMS.map((it, k) => {
+        const project = it.kind === "project";
+        const icon = L.divIcon({
+          className: "pin-wrap",
+          html: project ? `<span class="pin pin-${it.p.status}"></span>` : `<span class="pin-poi"></span>`,
+          iconSize: project ? [34, 44] : [26, 26],
+          iconAnchor: project ? [17, 42] : [13, 13],
+          popupAnchor: project ? [0, -40] : [0, -14],
+        });
+        const mk = L.marker(it.p.coords, { icon, title: tx(it.p.name, lang), zIndexOffset: project ? 1000 : 0, keyboard: true })
           .addTo(m)
-          .bindTooltip(`${tx(p.name, lang)} · ${tx(p.time, lang)}`, { direction: "top" }),
-      );
-      markers.current = [proj, ...pois];
-      m.fitBounds(L.latLngBounds([PROJECT_COORDS, ...POI.map((p) => p.coords)]).pad(0.15));
+          .bindPopup(popupHtml(it), { className: "map-pop", maxWidth: 300, minWidth: project ? 260 : 160, autoPanPadding: [24, 24] });
+        mk.on("click", () => focusRef.current(k, true));
+        return mk;
+      });
+      m.fitBounds(L.latLngBounds(ITEMS.map((it) => it.p.coords)).pad(0.15));
+      markers.current[0]?.getElement()?.classList.add("is-active");
+      // Popup CTA links are plain HTML: route them through Next for client-side navigation.
+      canvas.current.addEventListener("click", (e) => {
+        const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[data-nav]");
+        if (a) {
+          e.preventDefault();
+          router.push(a.getAttribute("href")!);
+        }
+      });
       map.current = m;
     })();
     return () => {
@@ -42,49 +125,62 @@ export default function ProjectMap({ bare = false }: { bare?: boolean }) {
       map.current?.remove();
       map.current = null;
     };
+    // popupHtml depends only on lang-derived values; rebuild the map when the language changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang]);
 
-  const focus = (k: number) => {
-    setActive(k);
-    const mk = markers.current[k + 1];
-    if (map.current && mk) {
-      map.current.flyTo(mk.getLatLng(), 14, { duration: 0.8 });
-      mk.openTooltip();
-    }
-  };
-
   const box_ = (
-        <div className="mapbox">
-          <div className="map-list">
-            <button type="button" className={"ml-item ml-project" + (active === -1 ? " is-on" : "")} onClick={() => focus(-1)}>
-              <span className="ml-img" style={{ backgroundImage: `url(${IMG.front})` }} />
-              <span className="ml-txt">
-                <span className="badge badge-ok">{t.map.projectStatus}</span>
-                <b>{tx(BRAND.project, lang)}</b>
-                <small>
-                  <Icon name="pin" size={13} /> {tx(SITE.address, lang)}
-                </small>
-                <small>
-                  {TOTAL_UNITS} {t.hero.units} · {countBy("available")} {t.hero.available}
-                </small>
-              </span>
-            </button>
-            <div className="ml-label">{t.map.nearby}</div>
-            {POI.map((p, k) => (
-              <button type="button" key={p.icon} className={"ml-item" + (active === k ? " is-on" : "")} onClick={() => focus(k)}>
-                <span className="ml-ic">
-                  <PoiSvg name={p.icon} />
-                </span>
+    <div className="mapwrap">
+      <ul className="map-legend" aria-label={t.map.legend}>
+        {STATUSES.map((s) => (
+          <li key={s}>
+            <i className={"lg lg-" + s} /> {t.map.status[s]}
+          </li>
+        ))}
+        <li>
+          <i className="lg lg-poi" /> {t.map.landmark}
+        </li>
+      </ul>
+      <div className="mapbox">
+        <div className="map-list" ref={list}>
+          <div className="ml-label">{t.map.projects}</div>
+          {ITEMS.map((it, k) =>
+            it.kind === "project" ? (
+              <button type="button" key={it.p.id} data-k={k} className={"ml-item ml-project" + (active === k ? " is-on" : "")} aria-pressed={active === k} onClick={() => focus(k, false)}>
+                <span className="ml-img" style={{ backgroundImage: `url(${it.p.img})` }} />
                 <span className="ml-txt">
-                  <b>{tx(p.name, lang)}</b>
+                  <span className={"badge " + BADGE[it.p.status]}>
+                    <i className="dot" /> {t.map.status[it.p.status]}
+                  </span>
+                  <b>{tx(it.p.name, lang)}</b>
+                  <small>
+                    <Icon name="pin" size={13} /> {tx(it.p.district, lang)}
+                  </small>
+                  <small>
+                    {TOTAL_UNITS} {t.map.units} · {countBy("available")} {t.map.availableN} · <span dir="ltr">{MIN_AREA}–{MAX_AREA} m²</span>
+                  </small>
                 </span>
-                <span className="ml-time">{tx(p.time, lang)}</span>
               </button>
-            ))}
-            <p className="fine">{t.map.approx}</p>
-          </div>
-          <div className="map-canvas" ref={box} role="region" aria-label={t.map.title} />
+            ) : (
+              <div key={it.p.icon} className="ml-group">
+                {k === MAP_PROJECTS.length && <div className="ml-label">{t.map.nearby}</div>}
+                <button type="button" data-k={k} className={"ml-item" + (active === k ? " is-on" : "")} aria-pressed={active === k} onClick={() => focus(k, false)}>
+                  <span className="ml-ic">
+                    <PoiSvg name={it.p.icon} />
+                  </span>
+                  <span className="ml-txt">
+                    <b>{tx(it.p.name, lang)}</b>
+                  </span>
+                  <span className="ml-time">{tx(it.p.time, lang)}</span>
+                </button>
+              </div>
+            ),
+          )}
+          <p className="fine">{t.map.approx}</p>
         </div>
+        <div className="map-canvas" ref={canvas} role="region" aria-label={t.map.title} />
+      </div>
+    </div>
   );
   if (bare) return box_;
   return (

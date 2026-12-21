@@ -12,6 +12,7 @@ export default function HomeHero() {
   const facts = [TOTAL_UNITS, countBy("available"), 4, 7];
   return (
     <section className="hh">
+      <div className="hh-pat" data-parallax="0.25" aria-hidden="true" />
       <div className="wrap hh-in">
         <div className="hh-copy">
           <img className="hh-logo" src={IMG.shattLogo} alt={h.logoAlt} width={322} height={180} fetchPriority="high" />

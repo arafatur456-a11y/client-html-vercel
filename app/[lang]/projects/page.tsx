@@ -28,7 +28,7 @@ export default async function ProjectsPage({ params }: PageProps) {
           <dl className="sumgrid">
             {summary.map(([v, l]) => (
               <div key={l}>
-                <dd>{v}</dd>
+                <dd dir={typeof v === "string" && /^\d+–\d+$/.test(v) ? "ltr" : undefined}>{v}</dd>
                 <dt>{l}</dt>
               </div>
             ))}
