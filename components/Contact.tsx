@@ -1,0 +1,136 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useHome } from "./HomeContext";
+import { Icon, WhatsAppSvg } from "./Icons";
+import { IMG, MODELS, SITE, fmtPhone, modelByKey, tx, unitLabel, waUrl, type ModelKey } from "@/lib/data";
+import { normalizeSaudiMobile } from "@/lib/phone";
+
+export default function Contact() {
+  const { t, lang, model, setModel, unit, setUnit } = useHome();
+  const [tab, setTab] = useState(0);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [date, setDate] = useState("");
+  const [msg, setMsg] = useState("");
+  const [ok, setOk] = useState(true);
+  const [errs, setErrs] = useState<{ name?: string; phone?: string; consent?: string }>({});
+  const [url, setUrl] = useState<string | null>(null);
+
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const p = normalizeSaudiMobile(phone);
+    const next = {
+      name: name.trim().length < 2 ? t.errors.name : undefined,
+      phone: p ? undefined : t.errors.phone,
+      consent: ok ? undefined : t.errors.consent,
+    };
+    setErrs(next);
+    setUrl(null);
+    if (next.name || next.phone || next.consent || !p) return;
+    const m = modelByKey(model);
+    const what = tx(m.name, lang);
+    const unitStr = unit && unitLabel(unit, lang) !== what ? unitLabel(unit, lang) : "";
+    setUrl(waUrl(t.booking(name.trim(), what, unitStr, tab === 0 ? date : "", msg.trim(), p, t.contact.tabs[tab])));
+  };
+
+  const info = [
+    { icon: <Icon name="phone" size={18} />, label: t.contact.phone, value: fmtPhone(SITE.phone), href: "tel:+" + SITE.phone },
+    { icon: <WhatsAppSvg size={18} />, label: t.contact.wa, value: fmtPhone(SITE.whatsapp), href: waUrl(t.waHello) },
+    ...(SITE.email ? [{ icon: <Icon name="mail" size={18} />, label: t.contact.email, value: SITE.email, href: "mailto:" + SITE.email }] : []),
+    { icon: <Icon name="pin" size={18} />, label: t.contact.address, value: tx(SITE.address, lang), href: SITE.mapUrl },
+  ];
+
+  return (
+    <section className="sec" id="contact">
+      <div className="wrap">
+        <div className="ccard">
+          <div className="c-info" style={{ backgroundImage: `linear-gradient(180deg, rgba(11,37,49,.86), rgba(11,37,49,.96)), url(${IMG.angle})` }}>
+            <span className="eyebrow eyebrow-light">{t.contact.eyebrow}</span>
+            <h2>{t.contact.title}</h2>
+            <p>{t.contact.lead}</p>
+            <ul className="c-list">
+              {info.map((i) => (
+                <li key={i.label}>
+                  <span className="c-ic">{i.icon}</span>
+                  <span>
+                    <small>{i.label}</small>
+                    <a href={i.href} {...(i.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})} dir={i.href.startsWith("tel") || i.href.includes("wa.me") ? "ltr" : undefined}>
+                      {i.value}
+                    </a>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <form className="c-form" noValidate onSubmit={submit}>
+            <div className="tabs" role="tablist">
+              {t.contact.tabs.map((label, k) => (
+                <button key={label} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="fgrid2">
+              <div className="field">
+                <label htmlFor="cName">{t.contact.name}</label>
+                <input id="cName" autoComplete="name" placeholder={t.contact.namePh} value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!errs.name} />
+                <span className="err" aria-live="polite">{errs.name}</span>
+              </div>
+              <div className="field">
+                <label htmlFor="cPhone">{t.contact.mobile}</label>
+                <input id="cPhone" type="tel" inputMode="tel" dir="ltr" autoComplete="tel" placeholder="05XXXXXXXX" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={!!errs.phone} />
+                <span className="err" aria-live="polite">{errs.phone}</span>
+              </div>
+              <div className="field">
+                <label htmlFor="cModel">{t.contact.project}</label>
+                <select id="cModel" value={model} onChange={(e) => {
+                  // A hand-picked layout replaces any unit chosen on the board.
+                  setModel(e.target.value as ModelKey);
+                  setUnit(null);
+                }}>
+                  <optgroup label={t.contact.apartments}>
+                    {MODELS.filter((m) => m.kind !== "roof").map((m) => (
+                      <option key={m.key} value={m.key}>{tx(m.name, lang)} · {m.area} m²</option>
+                    ))}
+                  </optgroup>
+                  <optgroup label={t.contact.roofs}>
+                    {MODELS.filter((m) => m.kind === "roof").map((m) => (
+                      <option key={m.key} value={m.key}>{tx(m.name, lang)} · {m.area} m²</option>
+                    ))}
+                  </optgroup>
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="cDate">{t.contact.date}</label>
+                <input id="cDate" type="date" value={date} onChange={(e) => setDate(e.target.value)} disabled={tab !== 0} />
+              </div>
+              <div className="field wide">
+                <label htmlFor="cMsg">{t.contact.msgLabel}</label>
+                <textarea id="cMsg" rows={3} placeholder={t.contact.msgPh} value={msg} onChange={(e) => setMsg(e.target.value)} />
+              </div>
+            </div>
+            {unit && <p className="picked">{t.contact.picked} {unitLabel(unit, lang)}</p>}
+            <label className="check">
+              <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
+              <span>{t.contact.consent}</span>
+            </label>
+            <span className="err" aria-live="polite">{errs.consent}</span>
+            <button className="btn btn-brass btn-block" type="submit">
+              {t.contact.submit} <Icon name="arrow" size={18} className="flip" />
+            </button>
+            <div aria-live="polite">
+              {url && (
+                <div className="result">
+                  <p>{t.contact.ready}</p>
+                  <a className="btn btn-wa" href={url} target="_blank" rel="noopener"><WhatsAppSvg size={18} /> {t.contact.open}</a>
+                </div>
+              )}
+            </div>
+            <p className="fine"><Icon name="shield" size={14} /> {t.contact.fine}</p>
+          </form>
+        </div>
+      </div>
+    </section>
+  );
+}
