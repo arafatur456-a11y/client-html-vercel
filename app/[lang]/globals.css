@@ -34,7 +34,11 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 12px); -webkit-text-size-adjust: 100%; }
+/* Smooth scrolling is for same-page #anchors only: data-scroll-behavior="smooth" on <html> tells Next.js
+   to switch it off while changing routes, so every new page starts flush at the top. */
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+/* Anchor targets clear the fixed header; nothing is offset on a plain page load. */
+:target, [id] { scroll-margin-top: calc(var(--nav-h) + 12px); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.75 var(--font-body); overflow-x: clip; }
 img { max-width: 100%; display: block; }
@@ -558,7 +562,7 @@ a.soc:hover { background: var(--brass); border-color: var(--brass); color: var(-
   .sumgrid > div:first-child { grid-column: 1 / -1; border-top: 0; }
 }
 
-.explorer { display: grid; gap: 22px; scroll-margin-top: calc(var(--nav-h) + 16px); }
+.explorer { display: grid; gap: 22px; }
 .ex-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .ex-search { flex: 1 1 260px; display: flex; align-items: center; gap: 10px; min-height: 46px; padding-inline: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
 .ex-search:focus-within { border-color: var(--sea); }
@@ -681,7 +685,6 @@ a.soc:hover { background: var(--brass); border-color: var(--brass); color: var(-
 .hq-txt a:hover { color: var(--sea); }
 @media (max-width: 860px) { .hq { grid-template-columns: 1fr; } }
 
-#book, #contact { scroll-margin-top: var(--nav-h); }
 
 /* ======================================================================
    Motion & interaction upgrades

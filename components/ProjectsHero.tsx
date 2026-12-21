@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "@/lib/motion";
 import { useLang } from "./LangContext";
 import { Icon } from "./Icons";
@@ -29,7 +29,19 @@ const SLIDES: { img: string; pos: string; metrics: (lang: Lang) => string[]; cta
 export default function ProjectsHero() {
   const { t, lang, href } = useLang();
   const [i, setI] = useState(0);
-  const [hover, setHover] = useState(false);
+  const [hover, setHover] = useState(false); // mouse over the thumbnail strip
+  const [focused, setFocused] = useState(false); // keyboard focus on a thumbnail
+  const [offscreen, setOffscreen] = useState(false); // hero scrolled out of view
+  const hero = useRef<HTMLElement>(null);
+
+  // Don't flip slides nobody can see.
+  useEffect(() => {
+    const el = hero.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setOffscreen(!e.isIntersecting), { threshold: 0.2 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const still = useReducedMotion(); // no auto-advance for reduced-motion visitors
 
   const s = SLIDES[i];
@@ -37,16 +49,14 @@ export default function ProjectsHero() {
   const metrics = s.metrics(lang);
   const pad = (n: number) => String(n).padStart(2, "0");
   const next = () => setI((x) => (x + 1) % SLIDES.length);
+  const paused = hover || focused || offscreen;
   const link = (to: string) => (to.startsWith("#") ? to : to.startsWith("?") ? href("/projects") + to : href(to));
 
   return (
     <section
-      className={"hero" + (hover ? " is-paused" : "") + (still ? " is-still" : "")}
+      ref={hero}
+      className={"hero" + (paused ? " is-paused" : "") + (still ? " is-still" : "")}
       style={{ "--slide-ms": `${DURATION}ms` } as CSSProperties}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      onFocus={() => setHover(true)}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setHover(false)}
       aria-roledescription="carousel"
     >
       <div className="hero-par" data-parallax="0.3" aria-hidden="true">
@@ -97,8 +107,15 @@ export default function ProjectsHero() {
             </Link>
           </div>
         </div>
-        <div className="hero-strip">
-          <div className="hero-count" aria-live="polite">
+        {/* Only the strip pauses auto-advance: the hero fills the screen, so pausing on any hover would stop it for good. */}
+        <div
+          className="hero-strip"
+          onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
+          onPointerLeave={() => setHover(false)}
+          onFocus={(e) => setFocused(e.target.matches(":focus-visible"))}
+          onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setFocused(false)}
+        >
+          <div className="hero-count" dir="ltr" aria-live={paused ? "polite" : "off"}>
             <b>{pad(i + 1)}</b> / {pad(SLIDES.length)}
           </div>
           <div className="hero-thumbs" role="tablist" aria-label={t.hero.slideLabel}>

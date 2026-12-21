@@ -70,7 +70,7 @@ export default async function RootLayout({ children, params }: { children: React
   const { lang } = await params;
   if (!LANGS.includes(lang as Lang)) notFound();
   return (
-    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`${plexArabic.variable} ${reemKufi.variable}`}>
+    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} data-scroll-behavior="smooth" className={`${plexArabic.variable} ${reemKufi.variable}`}>
       <body>
         <LangProvider lang={lang as Lang}>
           <a className="skip" href="#main">{lang === "ar" ? "انتقل إلى المحتوى" : "Skip to content"}</a>
