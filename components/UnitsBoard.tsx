@@ -32,8 +32,9 @@ export default function UnitsBoard({ model, initial = "all" }: { model?: ModelKe
         <p>{t.projects.boardHint}</p>
         <div className="counts" role="group" aria-label={t.projects.board}>
           {SHOW.map((s) => (
-            <button key={s} type="button" className="count" aria-pressed={show === s} onClick={() => setShow(s)}>
-              {s !== "all" && <i data-s={s} />} {s === "all" ? t.pages.status.all : t.projects.status[s]}{" "}
+            <button key={s} type="button" className="ub-pill" data-s={s} aria-pressed={show === s} onClick={() => setShow(s)}>
+              {s !== "all" && <i aria-hidden="true" />}
+              <span>{s === "all" ? t.projects.allUnits : t.projects.status[s]}</span>
               <b>{s === "all" ? units.length : units.filter((u) => u.status === s).length}</b>
             </button>
           ))}
@@ -58,8 +59,8 @@ export default function UnitsBoard({ model, initial = "all" }: { model?: ModelKe
               >
                 {unitLabel(u.id, lang)}
                 <small>
-                  {u.model && u.floor < 5 ? u.model + " · " : ""}
-                  {t.projects.status[u.status]}
+                  <span>{t.projects.status[u.status]}</span>
+                  {u.model && u.floor < 5 && <bdi className="u-model">{u.model}</bdi>}
                 </small>
               </button>
             ))}
