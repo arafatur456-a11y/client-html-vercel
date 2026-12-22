@@ -7,7 +7,7 @@ import { useLang } from "./LangContext";
 import { Icon } from "./Icons";
 import { GUARANTEES, FEATURES, IMG, MAX_AREA, MIN_AREA, MODELS, SHATT, TOTAL_UNITS, countBy, money, range, type Lang } from "@/lib/data";
 
-/** How long each slide stays up; the progress bar in the active thumbnail fills over this time. */
+/** How long each slide stays up; the active progress segment fills over this time. */
 const DURATION = 6000;
 
 const apts = MODELS.filter((m) => m.kind !== "roof");
@@ -29,8 +29,8 @@ const SLIDES: { img: string; pos: string; metrics: (lang: Lang) => string[]; cta
 export default function HomeSlider() {
   const { t, lang, href } = useLang();
   const [i, setI] = useState(0);
-  const [hover, setHover] = useState(false); // mouse over the thumbnail strip
-  const [focused, setFocused] = useState(false); // keyboard focus on a thumbnail
+  const [hover, setHover] = useState(false); // mouse over the slide controls
+  const [focused, setFocused] = useState(false); // keyboard focus on a slide control
   const [offscreen, setOffscreen] = useState(false); // hero scrolled out of view
   const hero = useRef<HTMLElement>(null);
 
@@ -49,6 +49,7 @@ export default function HomeSlider() {
   const metrics = s.metrics(lang);
   const pad = (n: number) => String(n).padStart(2, "0");
   const next = () => setI((x) => (x + 1) % SLIDES.length);
+  const prev = () => setI((x) => (x - 1 + SLIDES.length) % SLIDES.length);
   const paused = hover || focused || offscreen;
   const link = (to: string) => href(to);
 
@@ -94,45 +95,48 @@ export default function HomeSlider() {
             </Link>
           </div>
         </div>
-        {/* Only the strip pauses auto-advance: the hero fills the screen, so pausing on any hover would stop it for good. */}
+        {/* Only the controls pause auto-advance: the hero fills the screen, so pausing on any hover would stop it for good. */}
         <div
-          className="hero-strip"
+          className="hs"
           onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
           onPointerLeave={() => setHover(false)}
           onFocus={(e) => setFocused(e.target.matches(":focus-visible"))}
           onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setFocused(false)}
         >
-          <div className="hero-count" aria-live={paused ? "polite" : "off"}>
-            <b>{pad(i + 1)}</b>
-            <span className="hero-count-sep">{lang === "ar" ? ` ${t.hero.of} ` : " / "}</span>
-            {pad(SLIDES.length)}
+          <div className="hs-count" aria-live={paused ? "polite" : "off"} aria-atomic="true">
+            <span className="sr-only">{`${t.hero.slideLabel} ${i + 1} ${t.hero.of} ${SLIDES.length}`}</span>
+            <bdi dir="ltr" aria-hidden="true">
+              <b>{pad(i + 1)}</b>
+              <span className="hs-sep">/</span>
+              {pad(SLIDES.length)}
+            </bdi>
           </div>
-          <div className="hero-thumbs" role="tablist" aria-label={t.hero.slideLabel}>
+          <div className="hs-segs" role="tablist" aria-label={t.hero.slideLabel}>
             {SLIDES.map((sl, k) => (
               <button
                 key={sl.img}
                 type="button"
                 role="tab"
-                className={"thumb" + (k === i ? " is-on" : "")}
+                className={"hs-seg" + (k === i ? " is-on" : k < i ? " is-done" : "")}
                 aria-selected={k === i}
                 aria-label={`${t.hero.slideLabel} ${k + 1}: ${t.hero.items[k].name}`}
                 onClick={() => setI(k)}
               >
-                <span className="thumb-img" style={{ backgroundImage: `url(${sl.img})` }} />
-                <span className="thumb-txt">
-                  <small>
-                    <Icon name="pin" size={11} /> {t.hero.loc}
-                  </small>
-                  {t.hero.items[k].name}
+                <span className="hs-name">{t.hero.items[k].name}</span>
+                <span className="hs-track" aria-hidden="true">
+                  {/* Keyed on the slide so the fill restarts from empty on every change. */}
+                  {k === i && <i key={i} onAnimationEnd={next} />}
                 </span>
-                {k === i && (
-                  /* Keyed on the slide so the bar restarts from empty on every change. */
-                  <span className="thumb-bar" key={i} aria-hidden="true">
-                    <i onAnimationEnd={next} />
-                  </span>
-                )}
               </button>
             ))}
+          </div>
+          <div className="hs-arrows">
+            <button type="button" className="hs-arrow" aria-label={t.hero.prev} onClick={prev}>
+              <Icon name="chevron" size={20} className="flip-rev" />
+            </button>
+            <button type="button" className="hs-arrow" aria-label={t.hero.next} onClick={next}>
+              <Icon name="chevron" size={20} className="flip" />
+            </button>
           </div>
         </div>
       </div>

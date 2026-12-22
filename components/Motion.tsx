@@ -15,7 +15,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 /** Blocks that fade in on their own. */
 const SINGLE = [
   ".sec .head", ".about-txt", ".collage", ".split-txt", ".split-art", ".mapwrap", ".board", ".ccard", ".leadbar",
-  ".appcard", ".faq", ".detail-plan", ".detail-card", ".hq-map", ".hq-txt", ".post-wrap > *", ".empty", ".ttrack",
+  ".faq", ".detail-plan", ".detail-card", ".hq-map", ".hq-txt", ".post-wrap > *", ".empty", ".ttrack",
   ".partners", ".center-cta", ".explorer > .ex-bar", ".explorer > .ex-sub",
 ].join(",");
 /** Grids whose children fade in one after another. */

@@ -23,8 +23,8 @@ const ar = {
     slides: ["واجهة المبنى", "الواجهة من الزاوية", "المطبخ", "الصالة"],
     slideLabel: "الشريحة",
     of: "من",
-    loc: "حي الياقوت، جدة",
-    progress: "الانتقال التلقائي للشريحة التالية",
+    prev: "الشريحة السابقة",
+    next: "الشريحة التالية",
     items: [
       {
         name: "مشروع شط",
@@ -150,16 +150,6 @@ const ar = {
       { t: "الاستلام والضمان", d: "استلم وحدتك بضمانات تصل إلى 25 سنة واتحاد ملاك." },
     ],
   },
-  app: {
-    eyebrow: "تطبيق الملاك",
-    title: "وحدتك وضماناتها.. في جيبك",
-    desc: "تابع حالة وحدتك ودفعاتك وطلبات الصيانة وضماناتك من مكان واحد. التطبيق قيد الإعداد وسيُتاح لملاك شط قريبًا.",
-    soon: "قريبًا",
-    store: "آب ستور",
-    play: "جوجل بلاي",
-    get: "حمّل من",
-    mock: { hi: "أهلًا بك", unit: "وحدتي", status: "حالة المشروع", progress: "على الخارطة", warranty: "الضمانات", years: "حتى 25 سنة", request: "طلب صيانة" },
-  },
   testimonials: {
     eyebrow: "آراء العملاء",
     title: "ماذا يقول ملاكنا",
@@ -248,6 +238,7 @@ const ar = {
     map: "الموقع على الخريطة",
   },
   crumbs: { home: "الرئيسية", label: "مسار التنقل" },
+  contactPop: { callTitle: "اختر رقم الاتصال", waTitle: "تواصل عبر واتساب", main: "الرقم الرئيسي", second: "الرقم الثاني", copy: "نسخ", copied: "تم النسخ" },
   social: { facebook: "فيسبوك", x: "إكس", instagram: "إنستغرام", snapchat: "سناب شات", tiktok: "تيك توك" },
   theme: { toLight: "التبديل إلى الوضع الفاتح", toDark: "التبديل إلى الوضع الداكن" },
   pages: {
@@ -348,8 +339,8 @@ const en: Dict = {
     slides: ["Building façade", "Corner view", "Kitchen", "Living room"],
     slideLabel: "Slide",
     of: "of",
-    loc: "Al-Yaqout, Jeddah",
-    progress: "Auto-advancing to the next slide",
+    prev: "Previous slide",
+    next: "Next slide",
     items: [
       {
         name: "Shatt project",
@@ -475,16 +466,6 @@ const en: Dict = {
       { t: "Handover & care", d: "Receive your home with guarantees of up to 25 years and an owners' association." },
     ],
   },
-  app: {
-    eyebrow: "Owners' app",
-    title: "Your home and its guarantees, in your pocket",
-    desc: "Track your unit, payments, maintenance requests and warranties in one place. The app is in preparation and will be available to Shatt owners soon.",
-    soon: "Coming soon",
-    store: "App Store",
-    play: "Google Play",
-    get: "Get it on",
-    mock: { hi: "Welcome back", unit: "My unit", status: "Project status", progress: "Off-plan", warranty: "Warranties", years: "Up to 25 years", request: "Maintenance request" },
-  },
   testimonials: {
     eyebrow: "Testimonials",
     title: "What our owners say",
@@ -573,6 +554,7 @@ const en: Dict = {
     map: "View on the map",
   },
   crumbs: { home: "Home", label: "Breadcrumb" },
+  contactPop: { callTitle: "Choose a number to call", waTitle: "Chat on WhatsApp", main: "Main line", second: "Second line", copy: "Copy", copied: "Copied" },
   social: { facebook: "Facebook", x: "X", instagram: "Instagram", snapchat: "Snapchat", tiktok: "TikTok" },
   theme: { toLight: "Switch to light mode", toDark: "Switch to dark mode" },
   pages: {
