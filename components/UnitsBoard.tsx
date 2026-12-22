@@ -1,12 +1,20 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useLang } from "./LangContext";
-import { FLOOR_NAME, FLOOR_NOTE, SITE, UNITS, tx, unitLabel, type ModelKey, type Unit } from "@/lib/data";
+import { FLOOR_NAME, FLOOR_NOTE, SITE, UNITS, tx, unitLabel, type ModelKey, type Unit, type UnitStatus } from "@/lib/data";
 
-/** Floor-by-floor unit status. Clicking an available unit opens the booking form with it preselected. */
-export default function UnitsBoard({ model }: { model?: ModelKey }) {
+type Show = UnitStatus | "all";
+const SHOW: Show[] = ["all", "available", "pending", "sold"];
+
+/**
+ * Floor-by-floor unit status with an All / Available / Pending / Sold filter (units that don't match are dimmed,
+ * so the floor layout stays readable). Clicking an available unit opens the booking form with it preselected.
+ */
+export default function UnitsBoard({ model, initial = "all" }: { model?: ModelKey; initial?: Show }) {
   const { t, lang, href } = useLang();
+  const [show, setShow] = useState<Show>(initial);
   const router = useRouter();
   const floors = model ? [...new Set(UNITS.filter((u) => u.model === model).map((u) => u.floor))] : [1, 2, 3, 4, 5];
   const units = model ? UNITS.filter((u) => u.model === model) : UNITS;
@@ -22,11 +30,12 @@ export default function UnitsBoard({ model }: { model?: ModelKey }) {
     <div className="board">
       <div className="board-top">
         <p>{t.projects.boardHint}</p>
-        <div className="counts">
-          {(["available", "reserved", "sold"] as const).map((s) => (
-            <span key={s}>
-              <i data-s={s} /> {t.projects.status[s]} <b>{units.filter((u) => u.status === s).length}</b>
-            </span>
+        <div className="counts" role="group" aria-label={t.projects.board}>
+          {SHOW.map((s) => (
+            <button key={s} type="button" className="count" aria-pressed={show === s} onClick={() => setShow(s)}>
+              {s !== "all" && <i data-s={s} />} {s === "all" ? t.pages.status.all : t.projects.status[s]}{" "}
+              <b>{s === "all" ? units.length : units.filter((u) => u.status === s).length}</b>
+            </button>
           ))}
         </div>
       </div>
@@ -41,7 +50,7 @@ export default function UnitsBoard({ model }: { model?: ModelKey }) {
               <button
                 key={u.id}
                 type="button"
-                className="unit"
+                className={"unit" + (show !== "all" && u.status !== show ? " is-dim" : "")}
                 data-s={u.status}
                 aria-disabled={u.status !== "available" ? true : undefined}
                 aria-label={[`${t.projects.unit} ${unitLabel(u.id, lang)}`, u.model && u.floor < 5 ? `${t.projects.model} ${u.model}` : "", t.projects.status[u.status]].filter(Boolean).join(sep)}

@@ -50,16 +50,29 @@ export const SITE = {
   /** ترخيص البيع على الخارطة (وافي) — PLACEHOLDER */
   wafi: "————",
   /** أضف روابط الحسابات هنا — empty links render as disabled icons */
-  social: { facebook: "", x: "", instagram: "", snapchat: "", tiktok: "" } as Record<SocialKey, string>,
+  /**
+   * Handle: wasm_estate. Facebook usernames cannot contain "_", so its link stays empty
+   * (shown as "coming soon") until the client confirms the page's exact address.
+   */
+  social: {
+    facebook: "",
+    x: "https://x.com/wasm_estate",
+    instagram: "https://www.instagram.com/wasm_estate/",
+    snapchat: "https://www.snapchat.com/add/wasm_estate",
+    tiktok: "https://www.tiktok.com/@wasm_estate",
+  } as Record<SocialKey, string>,
 
   /** رابط الجولة الافتراضية 360° */
   tourUrl:
     "https://krpano.com/releases/1.24/viewer/krpano.html?xml=examples/depthmap/gravina-apartment-tour/main.xml",
-  /** اجعلها false عند إدخال الحالة الفعلية للوحدات */
-  sampleStatus: true,
-  /** حالة الوحدات التجريبية. القيمة الافتراضية متاحة */
-  sold: [101, 102, 105, 203, 306],
-  reserved: [104, 201, 307, 402],
+  /** true only while the statuses below are sample data */
+  sampleStatus: false,
+  /**
+   * Unit status from the client's matrix (متاح = available, محجوز = قيد الحجز / pending, مباع = sold).
+   * Any unit not listed is available. Floors 2–4: unit n is model A..G (201 = 2A … 407 = 4G); roofs are 501–504.
+   */
+  sold: [101, 102, 105, 202, 302, 402, 403, 404, 406],
+  pending: [104, 201, 303, 304, 306],
 };
 
 export type SocialKey = "facebook" | "x" | "instagram" | "snapchat" | "tiktok";
@@ -186,7 +199,8 @@ export function money(n: number, lang: Lang): string {
 
 /* ---------- units ---------- */
 
-export type UnitStatus = "available" | "reserved" | "sold";
+/** متاحة / قيد الحجز / مباعة */
+export type UnitStatus = "available" | "pending" | "sold";
 export type Unit = { id: number; floor: number; n: number; status: UnitStatus; model: ModelKey | null };
 
 const TYPE_ORDER: TypeKey[] = ["A", "B", "C", "D", "E", "F", "G"];
@@ -194,7 +208,7 @@ const ROOF_ORDER: RoofKey[] = ["R1", "R2", "R3", "R4"];
 
 export const UNITS: Unit[] = (
   [
-    [1, 5],
+    [1, 7],
     [2, 7],
     [3, 7],
     [4, 7],
@@ -204,7 +218,7 @@ export const UNITS: Unit[] = (
   Array.from({ length: count }, (_, i) => {
     const n = i + 1;
     const id = floor * 100 + n;
-    const status: UnitStatus = SITE.sold.includes(id) ? "sold" : SITE.reserved.includes(id) ? "reserved" : "available";
+    const status: UnitStatus = SITE.sold.includes(id) ? "sold" : SITE.pending.includes(id) ? "pending" : "available";
     const model: ModelKey | null = floor >= 2 && floor <= 4 ? TYPE_ORDER[n - 1] : floor === 5 ? ROOF_ORDER[n - 1] : null;
     return { id, floor, n, status, model };
   }),
@@ -215,12 +229,12 @@ export const countBy = (s: UnitStatus) => UNITS.filter((u) => u.status === s).le
 export const availableOf = (k: ModelKey) => UNITS.filter((u) => u.model === k && u.status === "available").length;
 export const unitsOf = (k: ModelKey) => UNITS.filter((u) => u.model === k).length;
 
-export type LayoutStatus = "available" | "reserved" | "sold";
-/** A layout is "available" while any of its units is; "reserved" when none are free but some are only reserved. */
+export type LayoutStatus = "available" | "pending" | "sold";
+/** A layout is "available" while any of its units is; "pending" when none are free but some are still being booked. */
 export function layoutStatus(k: ModelKey): LayoutStatus {
   const us = UNITS.filter((u) => u.model === k);
   if (us.some((u) => u.status === "available")) return "available";
-  if (us.some((u) => u.status === "reserved")) return "reserved";
+  if (us.some((u) => u.status === "pending")) return "pending";
   return "sold";
 }
 export const MIN_PRICE = Math.min(...MODELS.map((m) => m.price));
@@ -235,7 +249,7 @@ export const FLOOR_NAME: Record<number, L> = {
   5: { ar: "الملحق · الروفات", en: "Annex · Roofs" },
 };
 export const FLOOR_NOTE: Record<number, L> = {
-  1: { ar: "5 شقق وخدمات عامة", en: "5 apartments & shared services" },
+  1: { ar: "7 شقق وخدمات عامة", en: "7 apartments & shared services" },
   2: { ar: "7 شقق · نماذج A إلى G", en: "7 apartments · models A–G" },
   3: { ar: "7 شقق · نماذج A إلى G", en: "7 apartments · models A–G" },
   4: { ar: "7 شقق · نماذج A إلى G", en: "7 apartments · models A–G" },
@@ -287,7 +301,7 @@ export const PROJECTS: Project[] = [
     district: { ar: "حي الياقوت، أبحر الشمالية", en: "Al-Yaqout, North Obhur" },
     city: { ar: "جدة", en: "Jeddah" },
     address: SITE.site.address,
-    status: "available",
+    status: "development",
     coords: PROJECT_COORDS,
     img: IMG.front,
     mapUrl: SITE.site.mapUrl,

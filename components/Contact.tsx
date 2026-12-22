@@ -17,7 +17,7 @@ function readInit(sp: URLSearchParams | null): Init {
   return {
     model: MODELS.some((x) => x.key === m) ? (m as ModelKey) : unit?.model ?? undefined,
     unit: unit?.id,
-    tab: [0, 1, 2].includes(tab) ? tab : undefined,
+    tab: [0, 1].includes(tab) ? tab : undefined,
   };
 }
 
@@ -134,7 +134,22 @@ function ContactCard({ id, init }: { id: string; init: Init }) {
               </div>
               <div className="field">
                 <label htmlFor="cDate">{t.contact.date}</label>
-                <input id="cDate" type="date" value={date} onChange={(e) => setDate(e.target.value)} disabled={tab !== 0} />
+                <input
+                  id="cDate"
+                  type="date"
+                  className={date ? undefined : "is-empty"}
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  onClick={(e) => {
+                    // Open the native calendar on any click, not only on the small icon.
+                    try {
+                      e.currentTarget.showPicker?.();
+                    } catch {
+                      /* showPicker is unavailable or blocked: the browser's own control still works */
+                    }
+                  }}
+                  disabled={tab !== 0}
+                />
               </div>
               <div className="field wide">
                 <label htmlFor="cMsg">{t.contact.msgLabel}</label>

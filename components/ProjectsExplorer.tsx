@@ -14,7 +14,7 @@ type Status = LayoutStatus | "all";
 type View = "cards" | "units" | "map";
 type Filters = { status: Status; type: Kind | "all"; area: AreaBand; q: string; view: View };
 
-const STATUSES: Status[] = ["all", "available", "reserved", "sold"];
+const STATUSES: Status[] = ["all", "available", "pending", "sold"];
 
 function read(sp: URLSearchParams | null): Filters {
   const g = (k: string) => sp?.get(k) ?? "";
@@ -120,7 +120,7 @@ function Explorer({ f }: { f: Filters }) {
       {f.view === "map" ? (
         <ProjectMap bare />
       ) : f.view === "units" ? (
-        <UnitsBoard />
+        <UnitsBoard key={f.status} initial={f.status} />
       ) : list.length === 0 ? (
         <div className="empty">
           <p>{t.projects.none}</p>

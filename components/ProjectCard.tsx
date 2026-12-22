@@ -19,7 +19,6 @@ export default function ProjectCard({ p }: { p: Project }) {
         <span className={"badge " + STATUS_BADGE[p.status]}>
           <i className="dot" /> {t.map.status[p.status]}
         </span>
-        <span className="badge badge-sea prj-plan">{t.pages.offPlan}</span>
       </Link>
       <div className="prj-body">
         <div className="prj-title">

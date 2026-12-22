@@ -46,7 +46,7 @@ export default async function ModelPage({ params }: P) {
     [t.pages.summary.units, String(unitsOf(m.key))],
     [t.pages.summary.available, String(avail)],
   ];
-  const badge = st === "available" ? t.projects.availableN(avail) : st === "reserved" ? t.pages.status.reserved : t.projects.soldOut;
+  const badge = st === "available" ? t.projects.availableN(avail) : st === "pending" ? t.pages.status.pending : t.projects.soldOut;
 
   return (
     <>
@@ -67,7 +67,7 @@ export default async function ModelPage({ params }: P) {
 
           <aside className="detail-card">
             <div className="detail-badges">
-              <span className={"badge " + (st === "available" ? "badge-ok" : st === "reserved" ? "badge-warn" : "badge-muted")}>
+              <span className={"badge " + (st === "available" ? "badge-ok" : st === "pending" ? "badge-warn" : "badge-muted")}>
                 <i className="dot" /> {badge}
               </span>
               <span className="badge badge-sea">{t.pages.offPlan}</span>
@@ -102,8 +102,8 @@ export default async function ModelPage({ params }: P) {
                   <Icon name="calendar" size={18} /> {d.book}
                 </Link>
               ) : (
-                <Link className="btn btn-dark btn-block" href={`/${lang}/contact?model=${m.key}&tab=2#book`}>
-                  <Icon name="calendar" size={18} /> {t.contact.tabs[2]}
+                <Link className="btn btn-dark btn-block" href={`/${lang}/contact?model=${m.key}&tab=1#book`}>
+                  <Icon name="calendar" size={18} /> {d.sales}
                 </Link>
               )}
               <a className="btn btn-wa btn-block" href={waUrl(d.askMsg(name))} target="_blank" rel="noopener">

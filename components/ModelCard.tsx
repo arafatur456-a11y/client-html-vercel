@@ -10,12 +10,12 @@ export default function ModelCard({ m }: { m: Model }) {
   const st = layoutStatus(m.key);
   const avail = availableOf(m.key);
   const link = href(layoutHref(m));
-  const badge = st === "available" ? t.projects.availableN(avail) : st === "reserved" ? t.pages.status.reserved : t.projects.soldOut;
+  const badge = st === "available" ? t.projects.availableN(avail) : st === "pending" ? t.pages.status.pending : t.projects.soldOut;
   return (
     <article className="pcard">
       <Link href={link} className="pcard-img" tabIndex={-1} aria-hidden="true">
         <img src={m.plan} alt="" width={m.planW} height={m.planH} loading="lazy" />
-        <span className={"badge " + (st === "available" ? "badge-ok" : st === "reserved" ? "badge-warn" : "badge-muted")}>
+        <span className={"badge " + (st === "available" ? "badge-ok" : st === "pending" ? "badge-warn" : "badge-muted")}>
           <i className="dot" /> {badge}
         </span>
         <span className="badge badge-sea pcard-plan">{t.pages.offPlan}</span>

@@ -7,7 +7,7 @@ import { Icon, WhatsAppSvg } from "./Icons";
 import { SITE, fmtPhone } from "@/lib/data";
 
 type Kind = "call" | "wa";
-/** Main line first, then the second line (also the WhatsApp sales number). */
+/** Both verified numbers; each takes calls and WhatsApp. */
 const NUMBERS = [SITE.phone, SITE.whatsapp];
 
 /**
@@ -20,7 +20,6 @@ export default function NavContact({ onOpen }: { onOpen?: () => void }) {
   // The panel remembers the page it was opened on, so any route change closes it without an effect.
   const [pop, setPop] = useState<{ k: Kind; path: string | null } | null>(null);
   const open = pop && pop.path === pathname ? pop.k : null;
-  const [copied, setCopied] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const callBtn = useRef<HTMLButtonElement>(null);
   const waBtn = useRef<HTMLButtonElement>(null);
@@ -53,17 +52,6 @@ export default function NavContact({ onOpen }: { onOpen?: () => void }) {
     setPop({ k, path: pathname });
   };
 
-  const copy = (n: string) => async () => {
-    try {
-      await navigator.clipboard.writeText("+" + n);
-    } catch {
-      return;
-    }
-    setCopied(n);
-    window.setTimeout(() => setCopied((x) => (x === n ? null : x)), 1600);
-  };
-
-  const label = (k: number) => (k === 0 ? c.main : c.second);
 
   return (
     <div className="np" ref={root}>
@@ -99,30 +87,20 @@ export default function NavContact({ onOpen }: { onOpen?: () => void }) {
             <b>{open === "call" ? c.callTitle : c.waTitle}</b>
           </div>
           <ul>
-            {NUMBERS.map((n, k) => (
+            {NUMBERS.map((n) => (
               <li key={n}>
-                {open === "call" ? (
-                  <>
-                    <a className="np-item" href={"tel:+" + n} onClick={() => setPop(null)}>
-                      <small>{label(k)}</small>
-                      <bdi dir="ltr">{fmtPhone(n)}</bdi>
-                    </a>
-                    <button type="button" className={"np-copy" + (copied === n ? " is-done" : "")} onClick={copy(n)} aria-label={`${c.copy}: ${fmtPhone(n)}`}>
-                      <Icon name={copied === n ? "check" : "copy"} size={16} />
-                      <span>{copied === n ? c.copied : c.copy}</span>
-                    </button>
-                  </>
-                ) : (
-                  <a className="np-item np-wa" href={"https://wa.me/" + n} target="_blank" rel="noopener" onClick={() => setPop(null)}>
-                    <small>{label(k)}</small>
-                    <bdi dir="ltr">{fmtPhone(n)}</bdi>
-                    <Icon name="arrow" size={16} className="flip" />
-                  </a>
-                )}
+                <a
+                  className="np-item"
+                  href={open === "call" ? "tel:+" + n : "https://wa.me/" + n}
+                  {...(open === "wa" ? { target: "_blank", rel: "noopener" } : {})}
+                  onClick={() => setPop(null)}
+                >
+                  {open === "call" ? <Icon name="phone" size={16} /> : <WhatsAppSvg size={16} />}
+                  <bdi dir="ltr">{fmtPhone(n)}</bdi>
+                </a>
               </li>
             ))}
           </ul>
-          <span className="sr-only" aria-live="polite">{copied ? c.copied : ""}</span>
         </div>
       )}
     </div>

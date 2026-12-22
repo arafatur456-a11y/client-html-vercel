@@ -20,18 +20,20 @@ npm run typecheck
 ## Routes
 
 Every page exists in Arabic (`/ar/...`, right-to-left) and English (`/en/...`, left-to-right). All pages are
-statically generated (44 HTML files). `/` redirects to `/ar`.
+statically generated (48 HTML files). `/` redirects to `/ar`.
 
 | Path (after `/ar` or `/en`) | Page |
 | --- | --- |
 | `` (home) | Auto-playing slider hero (`01 / 04` counter, segmented progress bar with slide titles, previous/next arrows; pauses on hover or focus over the controls), stats, map with nearby landmarks, about teaser, 6 layout cards, process, testimonials, articles, lead banner, FAQ, booking form |
 | `/about` | Wasm story, the Shatt project, all 25 features with their icons, guarantees, stats, process |
-| `/projects` | The client's original hero (logo, headline, CTAs, facts) with a Shatt card: status, address, key figures, overview. Below it, the **project cards**: search, status tabs (All / Available / Under development / Sold out), unit-type filter, Cards / Map views |
+| `/projects` | The client's original hero (logo, headline, CTAs, facts) with a Shatt card: status, address, key figures, overview. Below it, the **project cards**: search, status tabs (All plus only the statuses the projects have, today Under development), unit-type filter, Cards / Map views |
 | `/projects/shatt` | The Shatt project: summary strip, the **layouts explorer** (search, status tabs, unit-type and area filters, Cards / Units / Map views), location with directions and nearby-landmark links |
 | `/projects/shatt/[layout]` | One layout (`model-a` … `model-g`, `roof-1` … `roof-4`): floor plan, price, specs, rooms, its units, booking and WhatsApp buttons, similar layouts |
-| `/units` | Floor-by-floor status of all 30 units, plus the typical-floor and annex plans |
+| `/units` | Floor-by-floor status of all 32 units with an All / Available / Pending / Sold filter, plus the typical-floor and annex plans |
 | `/blog`, `/blog/[slug]` | Article list and full articles |
-| `/contact` | Booking form, company office and project site (each with directions), FAQ |
+| `/contact` | Booking form (Book a visit / Request a quote), company office and project site (each with directions), FAQ |
+| `/terms` | Terms & Conditions and the Reservation, Cancellation & Refund Policy (the client's text, `lib/legal.ts`) |
+| `/privacy` | Privacy Policy and Cookie Policy (the client's text, `lib/legal.ts`) |
 | anything else | Localized 404 page inside the site layout |
 
 The navbar and footer live in `app/[lang]/layout.tsx`, so they appear on every page, and every link goes to a real page.
@@ -39,7 +41,7 @@ The **EN / ع** switch keeps the same page, query and hash (`/ar/projects?status
 
 Filters are kept in the URL, so a filtered view can be shared or bookmarked:
 - `/projects`: `?status=available|development|sold`, `?type=studio|2br|3br|roof`, `?q=text`, `?view=map`
-- `/projects/shatt`: `?status=available|reserved|sold`, `?type=studio|2br|3br|roof`, `?area=0..3`, `?q=text`, `?view=units|map`
+- `/projects/shatt`: `?status=available|pending|sold`, `?type=studio|2br|3br|roof`, `?area=0..3`, `?q=text`, `?view=units|map`
 
 Old layout URLs redirect permanently: `/ar/projects/model-a` → `/ar/projects/shatt/model-a`, and `/ar/models` → `/ar/projects`.
 
@@ -63,7 +65,7 @@ open WhatsApp with a pre-filled message to the sales number.
 
 | What | Where |
 | --- | --- |
-| Phone, WhatsApp, email, company office and project addresses with map links, FAL/Wafi licences, social links (incl. Facebook), app-store links, 360° tour, sold/reserved units | `SITE` in `lib/data.ts` |
+| Phone, WhatsApp, email, company office and project addresses with map links, FAL/Wafi licences, social links (incl. Facebook), app-store links, 360° tour, sold/pending units | `SITE` in `lib/data.ts` |
 | Projects (cards, project page, map pins) | `PROJECTS` in `lib/data.ts` — real projects only |
 | Layouts, prices, areas, rooms, floor plans | `MODELS` in `lib/data.ts` |
 | Map pin and landmark coordinates, landmark map links | `PROJECT_COORDS`, `POI` in `lib/data.ts` |
@@ -79,11 +81,10 @@ The client's original file did not contain these, so they are clearly marked pla
 
 - `SITE.email` — empty (row hidden until set)
 - `SITE.fal`, `SITE.wafi` — licence numbers
-- `SITE.social` (Facebook, X, Instagram, Snapchat, TikTok) — empty (shown as disabled / "coming soon"; Facebook also appears in the header once set)
+- `SITE.social.facebook` — empty (shown as "coming soon"): Facebook usernames can't contain "_", so the `wasm_estate` handle used for X, Instagram, Snapchat and TikTok doesn't work there
 - `TESTIMONIALS` — sample text, visibly labelled "نص توضيحي / Sample text"
 - `ARTICLES` — articles written from the project facts; dates are illustrative
 - `PROJECT_COORDS` and `POI` coordinates — approximate pin positions (every directions link uses the verified Google Maps URL); North Obhur Corniche has no verified link yet and uses a Google Maps search
-- `SITE.sold` / `SITE.reserved` and `SITE.sampleStatus` — sample availability
 - Higher-resolution photos: the original renders are 1000 px wide, so the full-bleed hero is slightly soft on large screens
 
 ## Deploying to Vercel
