@@ -21,7 +21,7 @@ export default function PageHeader({
     <section className="phead">
       <div className="phead-bg" data-parallax="0.35" aria-hidden="true" style={{ backgroundImage: `url(${image})` }} />
       <div className="wrap phead-in">
-        <nav className="crumbs" aria-label="breadcrumb">
+        <nav className="crumbs" aria-label={t.crumbs.label}>
           <ol>
             <li><Link href={`/${lang}`}>{t.crumbs.home}</Link></li>
             {crumbs.map(([href, label]) => (

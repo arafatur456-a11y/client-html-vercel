@@ -1,5 +1,4 @@
-import HomeHero from "@/components/HomeHero";
-import SearchBar from "@/components/SearchBar";
+import HomeSlider from "@/components/HomeSlider";
 import Stats from "@/components/Stats";
 import ProjectMap from "@/components/ProjectMap";
 import About from "@/components/About";
@@ -15,8 +14,7 @@ import Contact from "@/components/Contact";
 export default function Home() {
   return (
     <>
-      <HomeHero />
-      <SearchBar />
+      <HomeSlider />
       <Stats />
       <ProjectMap />
       <About />

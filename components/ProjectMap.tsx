@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import type { Map as LMap, Marker } from "leaflet";
 import { useLang } from "./LangContext";
 import { Icon, PoiSvg } from "./Icons";
-import { MAP_PROJECTS, MAX_AREA, MIN_AREA, MIN_PRICE, MODELS, POI, SITE, TOTAL_UNITS, countBy, money, tx, type MapProject, type ProjectStatus } from "@/lib/data";
+import { POI, PROJECTS, money, range, tx, type Project, type ProjectStatus } from "@/lib/data";
 import { prefersReducedMotion } from "@/lib/motion";
 
 /** Items in the side list, in order: Wasm projects first, then nearby landmarks. */
-type Item = { kind: "project"; p: MapProject } | { kind: "poi"; p: (typeof POI)[number] };
-const ITEMS: Item[] = [...MAP_PROJECTS.map((p) => ({ kind: "project" as const, p })), ...POI.map((p) => ({ kind: "poi" as const, p }))];
+type Item = { kind: "project"; p: Project } | { kind: "poi"; p: (typeof POI)[number] };
+const ITEMS: Item[] = [...PROJECTS.map((p) => ({ kind: "project" as const, p })), ...POI.map((p) => ({ kind: "poi" as const, p }))];
 const STATUSES: ProjectStatus[] = ["available", "development", "sold"];
 const BADGE: Record<ProjectStatus, string> = { available: "badge-ok", development: "badge-warn", sold: "badge-muted" };
 
@@ -29,23 +29,24 @@ export default function ProjectMap({ bare = false }: { bare?: boolean }) {
   /** Rich popup card for a project pin; a plain one for landmarks. */
   const popupHtml = (it: Item) => {
     if (it.kind === "poi") {
-      return `<div class="mp mp-poi"><b>${esc(tx(it.p.name, lang))}</b><span>${esc(t.map.landmark)} · ${esc(tx(it.p.time, lang))} ${esc(t.map.drive)}</span></div>`;
+      return `<div class="mp mp-poi"><b>${esc(tx(it.p.name, lang))}</b><span>${esc(t.map.landmark)} · ${esc(tx(it.p.time, lang))} ${esc(t.map.drive)}</span><a class="link" href="${esc(it.p.url)}" target="_blank" rel="noopener">${esc(t.map.directions)}</a></div>`;
     }
     const p = it.p;
     const specs = [
-      `${TOTAL_UNITS} ${t.map.units}`,
-      `${countBy("available")} ${t.map.availableN}`,
-      `${MODELS.length} ${t.map.layouts}`,
-      `<span dir="ltr">${MIN_AREA}–${MAX_AREA} m²</span>`,
+      `${p.units} ${t.map.units}`,
+      `${p.available} ${t.map.availableN}`,
+      `${p.layouts} ${t.map.layouts}`,
+      `${range(p.areaMin, p.areaMax, lang)} ${lang === "ar" ? "م²" : "m²"}`,
     ];
     return `<div class="mp">
       <div class="mp-img" style="background-image:url(${p.img})"><span class="badge ${BADGE[p.status]}"><i class="dot"></i> ${esc(t.map.status[p.status])}</span></div>
       <div class="mp-body">
         <b>${esc(tx(p.name, lang))}</b>
-        <small>${esc(tx(p.district, lang))}</small>
-        <ul>${specs.map((x) => `<li>${x.startsWith("<") ? x : esc(x)}</li>`).join("")}</ul>
-        <div class="mp-foot"><span>${esc(t.map.from)} <b>${esc(money(MIN_PRICE, lang))}</b></span>
-        <a class="btn btn-brass btn-sm" data-nav href="${href(p.href)}">${esc(t.map.details)}</a></div>
+        <small>${esc(tx(p.address, lang))}</small>
+        <ul>${specs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        <a class="link mp-dir" href="${esc(p.mapUrl)}" target="_blank" rel="noopener">${esc(t.map.directions)}</a>
+        <div class="mp-foot"><span>${esc(t.map.from)} <b>${esc(money(p.priceFrom, lang))}</b></span>
+        <a class="btn btn-brass btn-sm" data-nav href="${href("/projects/" + p.slug)}">${esc(t.map.details)}</a></div>
       </div>
     </div>`;
   };
@@ -88,7 +89,10 @@ export default function ProjectMap({ bare = false }: { bare?: boolean }) {
     (async () => {
       const L = (await import("leaflet")).default;
       if (cancelled || !canvas.current || map.current) return;
-      const m = L.map(canvas.current, { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
+      const m = L.map(canvas.current, { scrollWheelZoom: false, zoomControl: false, attributionControl: true });
+      L.control.zoom({ position: lang === "ar" ? "topright" : "topleft", zoomInTitle: t.map.zoomIn, zoomOutTitle: t.map.zoomOut }).addTo(m);
+      m.attributionControl.setPrefix(false);
+      m.on("popupopen", (e) => e.popup.getElement()?.querySelector(".leaflet-popup-close-button")?.setAttribute("aria-label", t.map.closePopup));
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 18,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -146,7 +150,7 @@ export default function ProjectMap({ bare = false }: { bare?: boolean }) {
           <div className="ml-label">{t.map.projects}</div>
           {ITEMS.map((it, k) =>
             it.kind === "project" ? (
-              <button type="button" key={it.p.id} data-k={k} className={"ml-item ml-project" + (active === k ? " is-on" : "")} aria-pressed={active === k} onClick={() => focus(k, false)}>
+              <button type="button" key={it.p.slug} data-k={k} className={"ml-item ml-project" + (active === k ? " is-on" : "")} aria-pressed={active === k} onClick={() => focus(k, false)}>
                 <span className="ml-img" style={{ backgroundImage: `url(${it.p.img})` }} />
                 <span className="ml-txt">
                   <span className={"badge " + BADGE[it.p.status]}>
@@ -154,25 +158,30 @@ export default function ProjectMap({ bare = false }: { bare?: boolean }) {
                   </span>
                   <b>{tx(it.p.name, lang)}</b>
                   <small>
-                    <Icon name="pin" size={13} /> {tx(it.p.district, lang)}
+                    <Icon name="pin" size={13} /> {tx(it.p.district, lang)}{lang === "ar" ? "، " : ", "}{tx(it.p.city, lang)}
                   </small>
                   <small>
-                    {TOTAL_UNITS} {t.map.units} · {countBy("available")} {t.map.availableN} · <span dir="ltr">{MIN_AREA}–{MAX_AREA} m²</span>
+                    {it.p.units} {t.map.units} · {it.p.available} {t.map.availableN} · {range(it.p.areaMin, it.p.areaMax, lang)} {lang === "ar" ? "م²" : "m²"}
                   </small>
                 </span>
               </button>
             ) : (
               <div key={it.p.icon} className="ml-group">
-                {k === MAP_PROJECTS.length && <div className="ml-label">{t.map.nearby}</div>}
-                <button type="button" data-k={k} className={"ml-item" + (active === k ? " is-on" : "")} aria-pressed={active === k} onClick={() => focus(k, false)}>
-                  <span className="ml-ic">
-                    <PoiSvg name={it.p.icon} />
-                  </span>
-                  <span className="ml-txt">
-                    <b>{tx(it.p.name, lang)}</b>
-                  </span>
-                  <span className="ml-time">{tx(it.p.time, lang)}</span>
-                </button>
+                {k === PROJECTS.length && <div className="ml-label">{t.map.nearby}</div>}
+                <div className="ml-row">
+                  <button type="button" data-k={k} className={"ml-item" + (active === k ? " is-on" : "")} aria-pressed={active === k} onClick={() => focus(k, false)}>
+                    <span className="ml-ic">
+                      <PoiSvg name={it.p.icon} />
+                    </span>
+                    <span className="ml-txt">
+                      <b>{tx(it.p.name, lang)}</b>
+                    </span>
+                    <span className="ml-time">{tx(it.p.time, lang)}</span>
+                  </button>
+                  <a className="ml-go" href={it.p.url} target="_blank" rel="noopener" aria-label={`${t.map.directions}: ${tx(it.p.name, lang)}`} title={t.map.directions}>
+                    <Icon name="arrow" size={16} className="flip" />
+                  </a>
+                </div>
               </div>
             ),
           )}
@@ -192,7 +201,7 @@ export default function ProjectMap({ bare = false }: { bare?: boolean }) {
             <h2>{t.map.title}</h2>
             <p>{t.map.lead}</p>
           </div>
-          <a className="link" href={SITE.mapUrl} target="_blank" rel="noopener">
+          <a className="link" href={PROJECTS[0].mapUrl} target="_blank" rel="noopener">
             <Icon name="pin" size={16} /> {t.map.open}
           </a>
         </div>

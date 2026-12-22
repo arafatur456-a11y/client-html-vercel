@@ -99,7 +99,7 @@ function Explorer({ f }: { f: Filters }) {
           <label className="mini-sel">
             <span>{t.search.area}</span>
             <select value={f.area} onChange={(e) => set({ area: e.target.value as AreaBand })}>
-              <option value="">{t.search.any}</option>
+              <option value="">{t.search.anyArea}</option>
               {t.search.areas.map((a, k) => <option key={a} value={String(k)}>{a}</option>)}
             </select>
           </label>

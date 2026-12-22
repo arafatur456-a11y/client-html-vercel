@@ -28,6 +28,8 @@ const P: Record<string, string> = {
   close: "M6 6l12 12M18 6 6 18",
   layers: "m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5",
   play: "M8 5v14l11-7z",
+  sun: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-13v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4",
+  moon: "M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z",
 };
 
 export type IconName = keyof typeof P;
@@ -106,6 +108,7 @@ export function SocialSvg({ name, size = 18 }: { name: SocialKey; size?: number 
         </>
       )}
       {name === "tiktok" && <path d="M14 4v10.2a3.6 3.6 0 1 1-3.6-3.6M14 4c.4 2.2 1.8 3.6 4 3.8" {...sStroke} />}
+      {name === "facebook" && <path d="M14.5 8H17V4.5h-2.5A4 4 0 0 0 10.5 8.5V11H8v3.5h2.5V21H14v-6.5h2.6l.4-3.5h-3V8.9c0-.5.4-.9.9-.9Z" {...sStroke} />}
       {name === "x" && <path d="M4.5 4.5h3.7l11.3 15h-3.7l-11.3-15ZM19 4.5l-6.6 7.1M5 19.5l6.6-7.1" {...sStroke} />}
     </svg>
   );

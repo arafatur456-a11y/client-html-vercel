@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useLang } from "./LangContext";
 import { Icon, SocialSvg, WhatsAppSvg } from "./Icons";
-import { BRAND, IMG, SITE, fmtPhone, tx, waUrl, type SocialKey } from "@/lib/data";
+import { SOCIAL } from "./social";
+import { BRAND, IMG, SITE, fmtPhone, tx, waUrl } from "@/lib/data";
 
-const SOCIAL: SocialKey[] = ["x", "instagram", "snapchat", "tiktok"];
-const SOCIAL_LABEL: Record<SocialKey, string> = { x: "X", instagram: "Instagram", snapchat: "Snapchat", tiktok: "TikTok" };
 
 export default function Footer() {
   const { t, lang, href } = useLang();
@@ -26,8 +25,7 @@ export default function Footer() {
   const wa = waUrl(t.waHello);
 
   return (
-    <>
-      <footer className="foot">
+    <footer className="foot">
         <div className="wrap">
           <div className="foot-grid">
             <div className="foot-brand">
@@ -36,11 +34,11 @@ export default function Footer() {
               <div className="socials">
                 {SOCIAL.map((k) =>
                   SITE.social[k] ? (
-                    <a key={k} className="soc" href={SITE.social[k]} target="_blank" rel="noopener" aria-label={SOCIAL_LABEL[k]}>
+                    <a key={k} className="soc" href={SITE.social[k]} target="_blank" rel="noopener" aria-label={t.social[k]}>
                       <SocialSvg name={k} />
                     </a>
                   ) : (
-                    <span key={k} className="soc is-off" aria-label={`${SOCIAL_LABEL[k]} — ${t.footer.soon}`} title={t.footer.soon} role="img">
+                    <span key={k} className="soc is-off" aria-label={`${t.social[k]} — ${t.footer.soon}`} title={t.footer.soon} role="img">
                       <SocialSvg name={k} />
                     </span>
                   ),
@@ -65,25 +63,33 @@ export default function Footer() {
             <div>
               <h3>{t.footer.contact}</h3>
               <ul>
-                <li>{tx(SITE.address, lang)}</li>
-                <li><a href={"tel:+" + SITE.phone} dir="ltr">{fmtPhone(SITE.phone)}</a></li>
-                <li><a href={wa} target="_blank" rel="noopener" dir="ltr">{fmtPhone(SITE.whatsapp)}</a></li>
+                <li className="foot-ic">
+                  <Icon name="phone" size={16} />
+                  <a href={"tel:+" + SITE.phone} aria-label={`${t.call}: ${fmtPhone(SITE.phone)}`}><bdi dir="ltr">{fmtPhone(SITE.phone)}</bdi></a>
+                </li>
+                <li className="foot-ic">
+                  <WhatsAppSvg size={16} />
+                  <a href={wa} target="_blank" rel="noopener" aria-label={`${t.whatsapp}: ${fmtPhone(SITE.whatsapp)}`}><bdi dir="ltr">{fmtPhone(SITE.whatsapp)}</bdi></a>
+                </li>
                 {SITE.email && <li><a href={"mailto:" + SITE.email}>{SITE.email}</a></li>}
-                <li><a className="link link-light" href={SITE.mapUrl} target="_blank" rel="noopener">{t.footer.directions} <Icon name="arrow" size={14} className="flip" /></a></li>
+                <li className="foot-addr">
+                  <b>{t.footer.office}</b>
+                  <a href={SITE.office.mapUrl} target="_blank" rel="noopener">{tx(SITE.office.address, lang)}</a>
+                </li>
+                <li className="foot-addr">
+                  <b>{t.footer.site}</b>
+                  <a href={SITE.site.mapUrl} target="_blank" rel="noopener">{tx(SITE.site.address, lang)}</a>
+                </li>
+                <li><a className="link link-light" href={SITE.office.mapUrl} target="_blank" rel="noopener">{t.footer.directions} <Icon name="arrow" size={14} className="flip" /></a></li>
               </ul>
             </div>
           </div>
           <p className="foot-note">{t.footer.disclaimer}</p>
         </div>
-        <div className="watermark" aria-hidden="true">{BRAND.watermark}</div>
         <div className="wrap foot-bar">
           <span>© 2026 {tx(BRAND.name, lang)}. {t.footer.rights}</span>
           <span>{t.footer.fal}: {SITE.fal} · {t.footer.wafi}: {SITE.wafi}</span>
         </div>
-      </footer>
-      <a className="wa-float" href={wa} target="_blank" rel="noopener" aria-label={t.waFloat}>
-        <WhatsAppSvg size={28} />
-      </a>
-    </>
+    </footer>
   );
 }
