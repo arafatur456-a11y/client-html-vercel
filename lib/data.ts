@@ -98,6 +98,8 @@ export const IMG = {
   roofs: "/images/plans/roofs-overview.jpg",
   map: "/images/location-map.jpg",
   logo: "/images/brand/wasm-logo-footer.png",
+  /** Same logo without its English line (the file misspells it); use through components/BrandLockup. */
+  logoMark: "/images/brand/wasm-logo-mark.png",
   symbol: "/images/brand/wasm-symbol.png",
   wordmark: "/images/brand/wasm-wordmark.png",
   shattLogo: "/images/brand/shatt-logo.png",

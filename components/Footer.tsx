@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useLang } from "./LangContext";
 import { Icon, SocialSvg } from "./Icons";
 import { SOCIAL } from "./social";
-import { BRAND, IMG, SITE, fmtPhone, tx } from "@/lib/data";
+import { BRAND, SITE, fmtPhone, tx } from "@/lib/data";
+import BrandLockup from "./BrandLockup";
 
 
 export default function Footer() {
@@ -27,7 +28,7 @@ export default function Footer() {
         <div className="wrap">
           <div className="foot-grid">
             <div className="foot-brand">
-              <img src={IMG.logo} alt={tx(BRAND.name, lang)} width={168} height={80} loading="lazy" />
+              <BrandLockup lang={lang} />
               <p>{tx(BRAND.about, lang)}</p>
               <div className="socials">
                 {SOCIAL.map((k) =>
@@ -71,11 +72,6 @@ export default function Footer() {
                   <b>{t.footer.office}</b>
                   <a href={SITE.office.mapUrl} target="_blank" rel="noopener">{tx(SITE.office.address, lang)}</a>
                 </li>
-                <li className="foot-addr">
-                  <b>{t.footer.site}</b>
-                  <a href={SITE.site.mapUrl} target="_blank" rel="noopener">{tx(SITE.site.address, lang)}</a>
-                </li>
-                <li><a className="link link-light" href={SITE.office.mapUrl} target="_blank" rel="noopener">{t.footer.directions} <Icon name="arrow" size={14} className="flip" /></a></li>
               </ul>
             </div>
           </div>

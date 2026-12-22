@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import PageHeader from "@/components/PageHeader";
+import BrandLockup from "@/components/BrandLockup";
 import Stats from "@/components/Stats";
 import Process from "@/components/Process";
 import LeadBanner from "@/components/LeadBanner";
@@ -28,7 +29,7 @@ export default async function AboutPage({ params }: PageProps) {
             <p>{p.aboutStory.p2}</p>
           </div>
           <div className="split-art split-brand">
-            <img src={IMG.logo} alt={tx(BRAND.name, lang)} width={419} height={200} loading="lazy" />
+            <BrandLockup lang={lang} />
           </div>
         </div>
       </section>
