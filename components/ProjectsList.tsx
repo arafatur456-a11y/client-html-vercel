@@ -11,7 +11,8 @@ import { KIND_LABEL, PROJECTS, type Kind, type Project, type ProjectStatus } fro
 type Status = ProjectStatus | "all";
 type View = "cards" | "map";
 type Filters = { status: Status; type: Kind | "all"; q: string; view: View };
-const STATUSES: Status[] = ["all", "available", "development", "sold"];
+/** "All" plus only the statuses Wasm's projects actually have, so no filter ever shows an empty 0. */
+const STATUSES: Status[] = ["all", ...new Set(PROJECTS.map((p) => p.status))];
 
 function read(sp: URLSearchParams | null): Filters {
   const g = (k: string) => sp?.get(k) ?? "";

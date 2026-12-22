@@ -2,16 +2,15 @@
 
 import Link from "next/link";
 import { useLang } from "./LangContext";
-import { Icon, SocialSvg, WhatsAppSvg } from "./Icons";
+import { Icon, SocialSvg } from "./Icons";
 import { SOCIAL } from "./social";
-import { BRAND, IMG, SITE, fmtPhone, tx, waUrl } from "@/lib/data";
+import { BRAND, IMG, SITE, fmtPhone, tx } from "@/lib/data";
 
 
 export default function Footer() {
   const { t, lang, href } = useLang();
   const quick: [string, string][] = [
     [href("/about"), t.nav.about],
-    [href("/projects"), t.nav.projects],
     [href("/units"), t.nav.units],
     [href("/blog"), t.nav.blog],
     [href("/contact"), t.nav.contact],
@@ -22,7 +21,6 @@ export default function Footer() {
     [href("/") + "#faq", t.footer.serviceLinks[2], false],
     [SITE.tourUrl || href("/contact"), t.footer.serviceLinks[3], !!SITE.tourUrl],
   ];
-  const wa = waUrl(t.waHello);
 
   return (
     <footer className="foot">
@@ -43,9 +41,6 @@ export default function Footer() {
                     </span>
                   ),
                 )}
-                <a className="soc" href={wa} target="_blank" rel="noopener" aria-label={t.whatsapp}>
-                  <WhatsAppSvg size={18} />
-                </a>
               </div>
             </div>
             <nav aria-label={t.footer.quick}>
@@ -68,8 +63,8 @@ export default function Footer() {
                   <a href={"tel:+" + SITE.phone} aria-label={`${t.call}: ${fmtPhone(SITE.phone)}`}><bdi dir="ltr">{fmtPhone(SITE.phone)}</bdi></a>
                 </li>
                 <li className="foot-ic">
-                  <WhatsAppSvg size={16} />
-                  <a href={wa} target="_blank" rel="noopener" aria-label={`${t.whatsapp}: ${fmtPhone(SITE.whatsapp)}`}><bdi dir="ltr">{fmtPhone(SITE.whatsapp)}</bdi></a>
+                  <Icon name="phone" size={16} />
+                  <a href={"tel:+" + SITE.whatsapp} aria-label={`${t.call}: ${fmtPhone(SITE.whatsapp)}`}><bdi dir="ltr">{fmtPhone(SITE.whatsapp)}</bdi></a>
                 </li>
                 {SITE.email && <li><a href={"mailto:" + SITE.email}>{SITE.email}</a></li>}
                 <li className="foot-addr">
@@ -88,6 +83,10 @@ export default function Footer() {
         </div>
         <div className="wrap foot-bar">
           <span>© 2026 {tx(BRAND.name, lang)}. {t.footer.rights}</span>
+          <nav className="foot-legal" aria-label={t.footer.legal}>
+            <Link href={href("/terms")}>{t.legal.terms}</Link>
+            <Link href={href("/privacy")}>{t.legal.privacy}</Link>
+          </nav>
           <span>{t.footer.fal}: {SITE.fal} · {t.footer.wafi}: {SITE.wafi}</span>
         </div>
     </footer>

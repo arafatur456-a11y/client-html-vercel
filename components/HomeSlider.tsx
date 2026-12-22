@@ -105,11 +105,12 @@ export default function HomeSlider() {
         >
           <div className="hs-count" aria-live={paused ? "polite" : "off"} aria-atomic="true">
             <span className="sr-only">{`${t.hero.slideLabel} ${i + 1} ${t.hero.of} ${SLIDES.length}`}</span>
-            <bdi dir="ltr" aria-hidden="true">
+            {/* Laid out as separate boxes so each language reads it in its own direction (RTL: current number on the right). */}
+            <span className="hs-nums" aria-hidden="true">
               <b>{pad(i + 1)}</b>
               <span className="hs-sep">/</span>
-              {pad(SLIDES.length)}
-            </bdi>
+              <span>{pad(SLIDES.length)}</span>
+            </span>
           </div>
           <div className="hs-segs" role="tablist" aria-label={t.hero.slideLabel}>
             {SLIDES.map((sl, k) => (

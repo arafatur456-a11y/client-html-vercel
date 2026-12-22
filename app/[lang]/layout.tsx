@@ -31,12 +31,12 @@ const siteUrl =
 const META: Record<Lang, { title: string; description: string; og: string }> = {
   ar: {
     title: "مشروع شط · وسم العقارية",
-    description: "مشروع شط من وسم العقارية: 30 شقة وروف بتشطيبات فاخرة للبيع على الخارطة في حي الياقوت، أبحر الشمالية، جدة.",
+    description: "مشروع شط من وسم العقارية: 32 شقة وروف بتشطيبات فاخرة، قيد التطوير في حي الياقوت، أبحر الشمالية، جدة.",
     og: "ar_SA",
   },
   en: {
     title: "Shatt · Wasm Real Estate",
-    description: "Shatt by Wasm Real Estate: 30 off-plan apartments and roof homes with premium finishes in Al-Yaqout, North Obhur, Jeddah.",
+    description: "Shatt by Wasm Real Estate: 32 apartments and roof homes with premium finishes, under development in Al-Yaqout, North Obhur, Jeddah.",
     og: "en_US",
   },
 };

@@ -11,7 +11,8 @@ import { prefersReducedMotion } from "@/lib/motion";
 /** Items in the side list, in order: Wasm projects first, then nearby landmarks. */
 type Item = { kind: "project"; p: Project } | { kind: "poi"; p: (typeof POI)[number] };
 const ITEMS: Item[] = [...PROJECTS.map((p) => ({ kind: "project" as const, p })), ...POI.map((p) => ({ kind: "poi" as const, p }))];
-const STATUSES: ProjectStatus[] = ["available", "development", "sold"];
+/** Only statuses Wasm currently has on the map appear in the legend (today: under development). */
+const STATUSES: ProjectStatus[] = [...new Set(PROJECTS.map((p) => p.status))];
 const BADGE: Record<ProjectStatus, string> = { available: "badge-ok", development: "badge-warn", sold: "badge-muted" };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -29,7 +30,7 @@ export default function ProjectMap({ bare = false }: { bare?: boolean }) {
   /** Rich popup card for a project pin; a plain one for landmarks. */
   const popupHtml = (it: Item) => {
     if (it.kind === "poi") {
-      return `<div class="mp mp-poi"><b>${esc(tx(it.p.name, lang))}</b><span>${esc(t.map.landmark)} · ${esc(tx(it.p.time, lang))} ${esc(t.map.drive)}</span><a class="link" href="${esc(it.p.url)}" target="_blank" rel="noopener">${esc(t.map.directions)}</a></div>`;
+      return `<div class="mp mp-poi" dir="${t.dir}"><b>${esc(tx(it.p.name, lang))}</b><span>${esc(t.map.landmark)} · ${esc(tx(it.p.time, lang))} ${esc(t.map.drive)}</span><a class="link" href="${esc(it.p.url)}" target="_blank" rel="noopener">${esc(t.map.directions)}</a></div>`;
     }
     const p = it.p;
     const specs = [
@@ -38,7 +39,7 @@ export default function ProjectMap({ bare = false }: { bare?: boolean }) {
       `${p.layouts} ${t.map.layouts}`,
       `${range(p.areaMin, p.areaMax, lang)} ${lang === "ar" ? "م²" : "m²"}`,
     ];
-    return `<div class="mp">
+    return `<div class="mp" dir="${t.dir}">
       <div class="mp-img" style="background-image:url(${p.img})"><span class="badge ${BADGE[p.status]}"><i class="dot"></i> ${esc(t.map.status[p.status])}</span></div>
       <div class="mp-body">
         <b>${esc(tx(p.name, lang))}</b>
@@ -135,6 +136,7 @@ export default function ProjectMap({ bare = false }: { bare?: boolean }) {
 
   const box_ = (
     <div className="mapwrap">
+      <div className="map-bar">
       <ul className="map-legend" aria-label={t.map.legend}>
         {STATUSES.map((s) => (
           <li key={s}>
@@ -145,6 +147,10 @@ export default function ProjectMap({ bare = false }: { bare?: boolean }) {
           <i className="lg lg-poi" /> {t.map.landmark}
         </li>
       </ul>
+      <a className="link map-open" href={PROJECTS[0].mapUrl} target="_blank" rel="noopener">
+        <Icon name="pin" size={16} /> {t.map.open}
+      </a>
+      </div>
       <div className="mapbox">
         <div className="map-list" ref={list}>
           <div className="ml-label">{t.map.projects}</div>
@@ -195,15 +201,10 @@ export default function ProjectMap({ bare = false }: { bare?: boolean }) {
   return (
     <section className="sec sec-alt" id="map">
       <div className="wrap">
-        <div className="head head-row">
-          <div>
-            <span className="eyebrow">{t.map.eyebrow}</span>
-            <h2>{t.map.title}</h2>
-            <p>{t.map.lead}</p>
-          </div>
-          <a className="link" href={PROJECTS[0].mapUrl} target="_blank" rel="noopener">
-            <Icon name="pin" size={16} /> {t.map.open}
-          </a>
+        <div className="head">
+          <span className="eyebrow">{t.map.eyebrow}</span>
+          <h2>{t.map.title}</h2>
+          <p>{t.map.lead}</p>
         </div>
         {box_}
       </div>
