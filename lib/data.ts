@@ -51,9 +51,7 @@ export const SITE = {
   wafi: "————",
   /** أضف روابط الحسابات هنا — empty links render as disabled icons */
   social: { facebook: "", x: "", instagram: "", snapchat: "", tiktok: "" } as Record<SocialKey, string>,
-  /** روابط تطبيق الملاك — empty = "coming soon" */
-  appStore: "",
-  googlePlay: "",
+
   /** رابط الجولة الافتراضية 360° */
   tourUrl:
     "https://krpano.com/releases/1.24/viewer/krpano.html?xml=examples/depthmap/gravina-apartment-tour/main.xml",

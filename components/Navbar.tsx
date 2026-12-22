@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLang } from "./LangContext";
-import { Icon, SocialSvg, WhatsAppSvg } from "./Icons";
+import { Icon, SocialSvg } from "./Icons";
 import ThemeToggle from "./ThemeToggle";
-import { BRAND, IMG, SITE, fmtPhone, tx, waUrl } from "@/lib/data";
+import NavContact from "./NavContact";
+import { BRAND, IMG, SITE, tx } from "@/lib/data";
 
 export default function Navbar() {
   const { lang, t, href } = useLang();
@@ -59,12 +60,7 @@ export default function Navbar() {
           ))}
         </nav>
         <div className="nav-tools">
-          <a className="nav-ic" href={"tel:+" + SITE.phone} aria-label={`${t.call}: ${fmtPhone(SITE.phone)}`} title={fmtPhone(SITE.phone)}>
-            <Icon name="phone" size={18} />
-          </a>
-          <a className="nav-ic" href={waUrl(t.waHello)} target="_blank" rel="noopener" aria-label={`${t.whatsapp}: ${fmtPhone(SITE.whatsapp)}`} title={fmtPhone(SITE.whatsapp)}>
-            <WhatsAppSvg size={18} />
-          </a>
+          <NavContact onOpen={() => setOpen(false)} />
           {SITE.social.facebook && (
             <a className="nav-ic nav-fb" href={SITE.social.facebook} target="_blank" rel="noopener" aria-label={t.social.facebook}>
               <SocialSvg name="facebook" size={18} />

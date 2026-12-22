@@ -24,7 +24,7 @@ statically generated (44 HTML files). `/` redirects to `/ar`.
 
 | Path (after `/ar` or `/en`) | Page |
 | --- | --- |
-| `` (home) | Auto-playing slider hero (`01 من 04` / `01 / 04`, progress-bar thumbnails), stats, map with nearby landmarks, about teaser, 6 layout cards, process, app, testimonials, articles, lead banner, FAQ, booking form |
+| `` (home) | Auto-playing slider hero (`01 / 04` counter, segmented progress bar with slide titles, previous/next arrows; pauses on hover or focus over the controls), stats, map with nearby landmarks, about teaser, 6 layout cards, process, testimonials, articles, lead banner, FAQ, booking form |
 | `/about` | Wasm story, the Shatt project, all 25 features with their icons, guarantees, stats, process |
 | `/projects` | The client's original hero (logo, headline, CTAs, facts) with a Shatt card: status, address, key figures, overview. Below it, the **project cards**: search, status tabs (All / Available / Under development / Sold out), unit-type filter, Cards / Map views |
 | `/projects/shatt` | The Shatt project: summary strip, the **layouts explorer** (search, status tabs, unit-type and area filters, Cards / Units / Map views), location with directions and nearby-landmark links |
@@ -42,6 +42,9 @@ Filters are kept in the URL, so a filtered view can be shared or bookmarked:
 - `/projects/shatt`: `?status=available|reserved|sold`, `?type=studio|2br|3br|roof`, `?area=0..3`, `?q=text`, `?view=units|map`
 
 Old layout URLs redirect permanently: `/ar/projects/model-a` → `/ar/projects/shatt/model-a`, and `/ar/models` → `/ar/projects`.
+
+**Header Call / WhatsApp:** each icon opens a small panel listing both numbers (call links with copy buttons, or WhatsApp
+links). It closes on an outside click, Escape or a page change. The numbers come from `SITE.phone` and `SITE.whatsapp`.
 
 **Light / dark mode:** the moon/sun button in the header switches theme. Light is the default; the choice is saved in
 `localStorage` (`wasm-theme`) and applied before first paint. Dark mode uses deep teal (`#0d3b46`) with warm gold (`#b08944`);
@@ -76,7 +79,7 @@ The client's original file did not contain these, so they are clearly marked pla
 
 - `SITE.email` — empty (row hidden until set)
 - `SITE.fal`, `SITE.wafi` — licence numbers
-- `SITE.social` (Facebook, X, Instagram, Snapchat, TikTok), `SITE.appStore`, `SITE.googlePlay` — empty (shown as disabled / "coming soon"; Facebook also appears in the header once set)
+- `SITE.social` (Facebook, X, Instagram, Snapchat, TikTok) — empty (shown as disabled / "coming soon"; Facebook also appears in the header once set)
 - `TESTIMONIALS` — sample text, visibly labelled "نص توضيحي / Sample text"
 - `ARTICLES` — articles written from the project facts; dates are illustrative
 - `PROJECT_COORDS` and `POI` coordinates — approximate pin positions (every directions link uses the verified Google Maps URL); North Obhur Corniche has no verified link yet and uses a Google Maps search
