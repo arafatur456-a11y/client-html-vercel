@@ -16,7 +16,6 @@ export const tx = (v: L, lang: Lang) => v[lang];
 export const BRAND = {
   name: { ar: "وسم العقارية", en: "Wasm Real Estate" },
   project: { ar: "شط", en: "Shatt" },
-  watermark: "WASM",
   about: {
     ar: "من قلب جدة تنطلق وَسم بعقلية تنظر إلى التطوير العقاري باعتباره فرصة لإعادة تخيّل ما يمكن أن تكون عليه الأماكن.",
     en: "Born in the heart of Jeddah, Wasm sees real estate development as a chance to reimagine what places can be.",
@@ -24,21 +23,34 @@ export const BRAND = {
 };
 
 export const SITE = {
-  /** رقم واتساب فريق المبيعات بالصيغة الدولية بدون + — PLACEHOLDER (from the original file) */
-  whatsapp: "966500000000",
-  /** رقم الاتصال — PLACEHOLDER: the original file only had the WhatsApp number */
-  phone: "966500000000",
+  /** رقم الاتصال الرئيسي (بالصيغة الدولية بدون +) */
+  phone: "966573736873",
+  /** رقم واتساب / الرقم الثاني */
+  whatsapp: "966508876337",
   /** PLACEHOLDER: not in the original file. Leave empty to hide the email row. */
   email: "",
-  address: { ar: "حي اللؤلؤ، أبحر الشمالية، جدة", en: "Al Lulu District, North Obhur, Jeddah" },
-  mapUrl:
-    "https://www.google.com/maps/search/?api=1&query=%D8%AD%D9%8A+%D8%A7%D9%84%D9%84%D8%A4%D9%84%D8%A4+%D8%A3%D8%A8%D8%AD%D8%B1+%D8%A7%D9%84%D8%B4%D9%85%D8%A7%D9%84%D9%8A%D8%A9+%D8%AC%D8%AF%D8%A9",
+  /** مقر شركة وسم العقارية */
+  office: {
+    address: {
+      ar: "جدة، طريق الملك عبدالله بن عبدالعزيز، برج الزقزوق للأعمال، الدور السادس مكتب 602",
+      en: "Jeddah, King Abdullah bin Abdulaziz Road, Al-Zaqzouq Business Tower, 6th Floor, Office 602",
+    },
+    mapUrl: "https://maps.app.goo.gl/kyhp2Ni9JrcUDBb16?g_st=iw",
+  },
+  /** موقع مشروع شط */
+  site: {
+    address: {
+      ar: "حي الياقوت، مخطط الثروات، أبحر الشمالية، جدة",
+      en: "Al-Yaqout District, Al-Tharawat Sub-division, North Obhur, Jeddah",
+    },
+    mapUrl: "https://maps.app.goo.gl/hbHA1E484td7wwD37?g_st=ic",
+  },
   /** رخصة الإعلان العقاري (فال) — PLACEHOLDER */
   fal: "————",
   /** ترخيص البيع على الخارطة (وافي) — PLACEHOLDER */
   wafi: "————",
   /** أضف روابط الحسابات هنا — empty links render as disabled icons */
-  social: { x: "", instagram: "", snapchat: "", tiktok: "" } as Record<SocialKey, string>,
+  social: { facebook: "", x: "", instagram: "", snapchat: "", tiktok: "" } as Record<SocialKey, string>,
   /** روابط تطبيق الملاك — empty = "coming soon" */
   appStore: "",
   googlePlay: "",
@@ -52,7 +64,7 @@ export const SITE = {
   reserved: [104, 201, 307, 402],
 };
 
-export type SocialKey = "x" | "instagram" | "snapchat" | "tiktok";
+export type SocialKey = "facebook" | "x" | "instagram" | "snapchat" | "tiktok";
 
 export function fmtPhone(n: string): string {
   // 9665XXXXXXXX -> +966 5X XXX XXXX
@@ -89,10 +101,10 @@ export type ModelKey = TypeKey | RoofKey;
 export type Kind = "studio" | "2br" | "3br" | "roof";
 
 export const KIND_LABEL: Record<Kind, L> = {
-  studio: { ar: "ستوديو", en: "Studio" },
-  "2br": { ar: "غرفتان", en: "2 bedrooms" },
-  "3br": { ar: "3 غرف", en: "3 bedrooms" },
-  roof: { ar: "روف", en: "Roof" },
+  studio: { ar: "استوديو", en: "Studio" },
+  "2br": { ar: "غرفتا نوم", en: "2 bedrooms" },
+  "3br": { ar: "ثلاث غرف نوم", en: "3 bedrooms" },
+  roof: { ar: "روف بسطح خاص", en: "Roof home" },
 };
 
 const F = {
@@ -157,6 +169,17 @@ export const modelBySlug = (slug: string) => MODELS.find((m) => modelSlug(m) ===
 
 export const MIN_AREA = 58;
 export const MAX_AREA = 180;
+
+/* ---------- numbers that read correctly in both directions ---------- */
+
+/** "131 م²" / "131 m²" */
+export const sqm = (n: number, lang: Lang) => `${n} ${lang === "ar" ? "م²" : "m²"}`;
+
+/**
+ * A numeric range. Arabic uses words ("58 إلى 180") so it reads right-to-left without the bidi algorithm
+ * flipping a bare "58–180" into "180–58"; English keeps the en dash.
+ */
+export const range = (a: number | string, b: number | string, lang: Lang) => (lang === "ar" ? `${a} إلى ${b}` : `${a}–${b}`);
 
 export function money(n: number, lang: Lang): string {
   const s = String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -227,28 +250,62 @@ export const FLOOR_NOTE: Record<number, L> = {
 export const PROJECT_COORDS: [number, number] = [21.7725, 39.1105];
 
 export type PoiIcon = "wave" | "hospital" | "stadium" | "tower" | "plane";
-export const POI: { name: L; icon: PoiIcon; time: L; coords: [number, number] }[] = [
-  { name: { ar: "كورنيش أبحر الشمالية", en: "North Obhur Corniche" }, icon: "wave", time: { ar: "5 دقائق", en: "5 min" }, coords: [21.7655, 39.0985] },
-  { name: { ar: "مجمع الملك عبدالله الطبي", en: "King Abdullah Medical Complex" }, icon: "hospital", time: { ar: "7 دقائق", en: "7 min" }, coords: [21.7375, 39.1585] },
-  { name: { ar: "ملعب الجوهرة", en: "Al-Jawhara Stadium" }, icon: "stadium", time: { ar: "12 دقيقة", en: "12 min" }, coords: [21.7631, 39.1648] },
-  { name: { ar: "برج جدة", en: "Jeddah Tower" }, icon: "tower", time: { ar: "15 دقيقة", en: "15 min" }, coords: [21.7339, 39.0989] },
-  { name: { ar: "مطار الملك عبد العزيز الدولي", en: "King Abdulaziz International Airport" }, icon: "plane", time: { ar: "25 دقيقة", en: "25 min" }, coords: [21.6796, 39.1565] },
+const gmaps = (q: string) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+export const POI: { name: L; icon: PoiIcon; time: L; coords: [number, number]; url: string }[] = [
+  { name: { ar: "كورنيش أبحر الشمالية", en: "North Obhur Corniche" }, icon: "wave", time: { ar: "5 دقائق", en: "5 min" }, coords: [21.7655, 39.0985], url: gmaps("كورنيش أبحر الشمالية، جدة") },
+  { name: { ar: "مجمع الملك عبدالله الطبي", en: "King Abdullah Medical Complex" }, icon: "hospital", time: { ar: "7 دقائق", en: "7 min" }, coords: [21.7375, 39.1585], url: "https://maps.app.goo.gl/mZos3HYDxkwDqsxf7" },
+  { name: { ar: "ملعب الجوهرة", en: "Al-Jawhara Stadium" }, icon: "stadium", time: { ar: "12 دقيقة", en: "12 min" }, coords: [21.7631, 39.1648], url: "https://maps.app.goo.gl/SaMGzFhERvck69sm9" },
+  { name: { ar: "برج جدة", en: "Jeddah Tower" }, icon: "tower", time: { ar: "15 دقيقة", en: "15 min" }, coords: [21.7339, 39.0989], url: "https://maps.app.goo.gl/5TYSqAUbDso9tkCy8" },
+  { name: { ar: "مطار الملك عبد العزيز الدولي", en: "King Abdulaziz International Airport" }, icon: "plane", time: { ar: "25 دقيقة", en: "25 min" }, coords: [21.6796, 39.1565], url: "https://maps.app.goo.gl/HDyCUwn7WdhArh3ZA" },
 ];
 
-/** Projects shown on the map. Add an entry here (with its own status and coordinates) when Wasm launches another project. */
+/**
+ * Wasm projects: the projects page, its cards and the map all read this list.
+ * Only real projects belong here; add an entry (status, address, coordinates, figures) when one launches.
+ */
 export type ProjectStatus = "available" | "development" | "sold";
-export type MapProject = { id: string; name: L; district: L; status: ProjectStatus; coords: [number, number]; img: string; href: string };
-export const MAP_PROJECTS: MapProject[] = [
+export type Project = {
+  slug: string;
+  name: L;
+  district: L;
+  city: L;
+  address: L;
+  status: ProjectStatus;
+  coords: [number, number];
+  img: string;
+  mapUrl: string;
+  kinds: Kind[];
+  units: number;
+  available: number;
+  layouts: number;
+  areaMin: number;
+  areaMax: number;
+  priceFrom: number;
+};
+export const PROJECTS: Project[] = [
   {
-    id: "shatt",
+    slug: "shatt",
     name: { ar: "مشروع شط", en: "Shatt" },
-    district: { ar: "حي اللؤلؤ، أبحر الشمالية، جدة", en: "Al Lulu, North Obhur, Jeddah" },
+    district: { ar: "حي الياقوت، أبحر الشمالية", en: "Al-Yaqout, North Obhur" },
+    city: { ar: "جدة", en: "Jeddah" },
+    address: SITE.site.address,
     status: "available",
     coords: PROJECT_COORDS,
     img: IMG.front,
-    href: "/projects",
+    mapUrl: SITE.site.mapUrl,
+    kinds: ["studio", "2br", "3br", "roof"],
+    units: TOTAL_UNITS,
+    available: countBy("available"),
+    layouts: MODELS.length,
+    areaMin: MIN_AREA,
+    areaMax: MAX_AREA,
+    priceFrom: MIN_PRICE,
   },
 ];
+export const projectBySlug = (slug: string) => PROJECTS.find((p) => p.slug === slug);
+/** The layouts and units in this file all belong to Shatt. */
+export const SHATT = PROJECTS[0];
+export const layoutHref = (m: Model) => `/projects/${SHATT.slug}/${modelSlug(m)}`;
 
 /* ---------- features (from the original 25-feature list) ---------- */
 
@@ -404,8 +461,8 @@ export const ARTICLES: Article[] = [
       {
         h: { ar: "كل ما تحتاجه على بُعد دقائق", en: "Everything you need, minutes away" },
         p: {
-          ar: "من مشروع شط في حي اللؤلؤ: 5 دقائق إلى كورنيش أبحر الشمالية، و7 دقائق إلى مجمع الملك عبدالله الطبي، و12 دقيقة إلى ملعب الجوهرة، و15 دقيقة إلى برج جدة، و25 دقيقة إلى مطار الملك عبد العزيز الدولي.",
-          en: "From Shatt in Al Lulu: 5 minutes to North Obhur Corniche, 7 to King Abdullah Medical Complex, 12 to Al-Jawhara Stadium, 15 to Jeddah Tower and 25 to King Abdulaziz International Airport.",
+          ar: "من مشروع شط في حي الياقوت: 5 دقائق إلى كورنيش أبحر الشمالية، و7 دقائق إلى مجمع الملك عبدالله الطبي، و12 دقيقة إلى ملعب الجوهرة، و15 دقيقة إلى برج جدة، و25 دقيقة إلى مطار الملك عبد العزيز الدولي.",
+          en: "From Shatt in Al-Yaqout: 5 minutes to North Obhur Corniche, 7 to King Abdullah Medical Complex, 12 to Al-Jawhara Stadium, 15 to Jeddah Tower and 25 to King Abdulaziz International Airport.",
         },
       },
       {

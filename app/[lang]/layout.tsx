@@ -1,3 +1,4 @@
+import { THEME_SCRIPT } from "@/components/ThemeToggle";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { IBM_Plex_Sans_Arabic, Reem_Kufi } from "next/font/google";
@@ -30,12 +31,12 @@ const siteUrl =
 const META: Record<Lang, { title: string; description: string; og: string }> = {
   ar: {
     title: "مشروع شط · وسم العقارية",
-    description: "مشروع شط من وسم العقارية: 30 شقة وروف بتشطيبات فاخرة للبيع على الخارطة في حي اللؤلؤ، أبحر الشمالية، جدة.",
+    description: "مشروع شط من وسم العقارية: 30 شقة وروف بتشطيبات فاخرة للبيع على الخارطة في حي الياقوت، أبحر الشمالية، جدة.",
     og: "ar_SA",
   },
   en: {
     title: "Shatt · Wasm Real Estate",
-    description: "Shatt by Wasm Real Estate: 30 off-plan apartments and roof homes with premium finishes in Al Lulu, North Obhur, Jeddah.",
+    description: "Shatt by Wasm Real Estate: 30 off-plan apartments and roof homes with premium finishes in Al-Yaqout, North Obhur, Jeddah.",
     og: "en_US",
   },
 };
@@ -70,7 +71,10 @@ export default async function RootLayout({ children, params }: { children: React
   const { lang } = await params;
   if (!LANGS.includes(lang as Lang)) notFound();
   return (
-    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`${plexArabic.variable} ${reemKufi.variable}`}>
+    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} data-scroll-behavior="smooth" className={`${plexArabic.variable} ${reemKufi.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <LangProvider lang={lang as Lang}>
           <a className="skip" href="#main">{lang === "ar" ? "انتقل إلى المحتوى" : "Skip to content"}</a>

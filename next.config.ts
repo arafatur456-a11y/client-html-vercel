@@ -4,7 +4,14 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   async redirects() {
-    return [{ source: "/", destination: "/ar", permanent: false }];
+    return [
+      { source: "/", destination: "/ar", permanent: false },
+      // Layout pages moved under their project: /projects/model-a -> /projects/shatt/model-a
+      { source: "/:lang(ar|en)/projects/:layout(model-[a-g]|roof-[1-4])", destination: "/:lang/projects/shatt/:layout", permanent: true },
+      // "Models" was renamed "Projects".
+      { source: "/:lang(ar|en)/models", destination: "/:lang/projects", permanent: true },
+      { source: "/:lang(ar|en)/models/:path+", destination: "/:lang/projects/shatt/:path+", permanent: true },
+    ];
   },
   async headers() {
     return [

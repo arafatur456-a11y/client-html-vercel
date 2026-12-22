@@ -4,30 +4,31 @@ import PageHeader from "@/components/PageHeader";
 import ModelCard from "@/components/ModelCard";
 import UnitsBoard from "@/components/UnitsBoard";
 import { Icon, WhatsAppSvg } from "@/components/Icons";
-import { IMG, KIND_LABEL, LANGS, MODELS, availableOf, layoutStatus, modelBySlug, modelSlug, money, tx, unitsOf, waUrl } from "@/lib/data";
+import { IMG, KIND_LABEL, LANGS, MODELS, SHATT, availableOf, layoutHref, layoutStatus, modelBySlug, modelSlug, money, sqm, tx, unitsOf, waUrl } from "@/lib/data";
 import { langOf, type PageProps } from "@/lib/page";
 import { pageMeta } from "@/lib/seo";
 
-type P = PageProps<{ slug: string }>;
+type P = PageProps<{ project: string; layout: string }>;
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return LANGS.flatMap((lang) => MODELS.map((m) => ({ lang, slug: modelSlug(m) })));
+  return LANGS.flatMap((lang) => MODELS.map((m) => ({ lang, project: SHATT.slug, layout: modelSlug(m) })));
 }
 
 export async function generateMetadata({ params }: P) {
-  const { lang, slug, t } = await langOf(params);
-  const m = modelBySlug(slug);
+  const { lang, project, layout, t } = await langOf(params);
+  const m = project === SHATT.slug ? modelBySlug(layout) : undefined;
   if (!m) return {};
-  const desc = `${tx(m.name, lang)} · ${tx(KIND_LABEL[m.kind], lang)} · ${m.area} m² · ${t.projects.price} ${money(m.price, lang)}`;
-  return pageMeta(lang, `/projects/${slug}`, tx(m.name, lang), desc, m.plan);
+  const desc = `${tx(m.name, lang)} · ${tx(KIND_LABEL[m.kind], lang)} · ${sqm(m.area, lang)} · ${t.projects.price} ${money(m.price, lang)}`;
+  return pageMeta(lang, layoutHref(m), `${tx(m.name, lang)} · ${tx(SHATT.name, lang)}`, desc, m.plan);
 }
 
 export default async function ModelPage({ params }: P) {
-  const { lang, slug, t } = await langOf(params);
-  const m = modelBySlug(slug);
+  const { lang, project, layout, t } = await langOf(params);
+  const m = project === SHATT.slug ? modelBySlug(layout) : undefined;
   if (!m) notFound();
+  const projectHref = `/${lang}/projects/${SHATT.slug}`;
   const d = t.pages.detail;
   const st = layoutStatus(m.key);
   const avail = availableOf(m.key);
@@ -36,9 +37,9 @@ export default async function ModelPage({ params }: P) {
     .sort((a, b) => Number(b.kind === m.kind) - Number(a.kind === m.kind) || Math.abs(a.area - m.area) - Math.abs(b.area - m.area))
     .slice(0, 3);
   const specs: [string, string][] = [
-    [t.projects.area, `${m.area} m²`],
-    ...(m.built ? ([[t.projects.built, `${m.built} m²`]] as [string, string][]) : []),
-    ...(m.terrace ? ([[t.projects.terrace, `${m.terrace} m²`]] as [string, string][]) : []),
+    [t.projects.area, sqm(m.area, lang)],
+    ...(m.built ? ([[t.projects.built, sqm(m.built, lang)]] as [string, string][]) : []),
+    ...(m.terrace ? ([[t.projects.terrace, sqm(m.terrace, lang)]] as [string, string][]) : []),
     [t.projects.rooms, tx(KIND_LABEL[m.kind], lang)],
     [t.projects.facade, tx(m.facade, lang)],
     [d.floors, d.floorsVal(m.key)],
@@ -52,8 +53,8 @@ export default async function ModelPage({ params }: P) {
       <PageHeader
         lang={lang}
         title={name}
-        lead={`${tx(KIND_LABEL[m.kind], lang)} · ${m.area} m² · ${tx(m.facade, lang)}`}
-        crumbs={[["/projects", t.nav.projects], [null, name]]}
+        lead={`${tx(KIND_LABEL[m.kind], lang)} · ${sqm(m.area, lang)} · ${tx(m.facade, lang)}`}
+        crumbs={[["/projects", t.nav.projects], [`/projects/${SHATT.slug}`, tx(SHATT.name, lang)], [null, name]]}
         image={IMG.angle}
       />
 
@@ -73,7 +74,7 @@ export default async function ModelPage({ params }: P) {
             </div>
             <h2>{name}</h2>
             <p className="detail-loc">
-              <Icon name="pin" size={15} /> {lang === "ar" ? "شط · حي اللؤلؤ، أبحر الشمالية، جدة" : "Shatt · Al Lulu, North Obhur, Jeddah"}
+              <Icon name="pin" size={15} /> {tx(SHATT.name, lang)} · {tx(SHATT.address, lang)}
             </p>
             <div className="detail-price">
               <span>{t.projects.price}</span>
@@ -145,7 +146,7 @@ export default async function ModelPage({ params }: P) {
               <span className="eyebrow">{t.projects.eyebrow}</span>
               <h2>{d.others}</h2>
             </div>
-            <Link className="link" href={`/${lang}/projects`}>
+            <Link className="link" href={`${projectHref}#list`}>
               {d.back} <Icon name="arrow" size={16} className="flip" />
             </Link>
           </div>

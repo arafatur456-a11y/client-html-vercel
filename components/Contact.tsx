@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { useLang } from "./LangContext";
 import { Icon, WhatsAppSvg } from "./Icons";
-import { IMG, MODELS, SITE, UNITS, fmtPhone, modelByKey, tx, unitLabel, waUrl, type ModelKey } from "@/lib/data";
+import { IMG, MODELS, SITE, UNITS, fmtPhone, modelByKey, tx, unitLabel, waUrl, type ModelKey, sqm } from "@/lib/data";
 import { normalizeSaudiMobile } from "@/lib/phone";
 
 type Init = { model?: ModelKey; unit?: number; tab?: number };
@@ -68,7 +68,8 @@ function ContactCard({ id, init }: { id: string; init: Init }) {
     { icon: <Icon name="phone" size={18} />, label: t.contact.phone, value: fmtPhone(SITE.phone), href: "tel:+" + SITE.phone },
     { icon: <WhatsAppSvg size={18} />, label: t.contact.wa, value: fmtPhone(SITE.whatsapp), href: waUrl(t.waHello) },
     ...(SITE.email ? [{ icon: <Icon name="mail" size={18} />, label: t.contact.email, value: SITE.email, href: "mailto:" + SITE.email }] : []),
-    { icon: <Icon name="pin" size={18} />, label: t.contact.address, value: tx(SITE.address, lang), href: SITE.mapUrl },
+    { icon: <Icon name="pin" size={18} />, label: t.contact.address, value: tx(SITE.office.address, lang), href: SITE.office.mapUrl },
+    { icon: <Icon name="home" size={18} />, label: t.footer.site, value: tx(SITE.site.address, lang), href: SITE.site.mapUrl },
   ];
 
   return (
@@ -85,8 +86,8 @@ function ContactCard({ id, init }: { id: string; init: Init }) {
                   <span className="c-ic">{i.icon}</span>
                   <span>
                     <small>{i.label}</small>
-                    <a href={i.href} {...(i.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})} dir={i.href.startsWith("tel") || i.href.includes("wa.me") ? "ltr" : undefined}>
-                      {i.value}
+                    <a href={i.href} {...(i.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>
+                      {i.href.startsWith("tel") || i.href.includes("wa.me") ? <bdi dir="ltr">{i.value}</bdi> : i.value}
                     </a>
                   </span>
                 </li>
@@ -109,7 +110,7 @@ function ContactCard({ id, init }: { id: string; init: Init }) {
               </div>
               <div className="field">
                 <label htmlFor="cPhone">{t.contact.mobile}</label>
-                <input id="cPhone" type="tel" inputMode="tel" dir="ltr" autoComplete="tel" placeholder="05XXXXXXXX" value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={!!errs.phone} />
+                <input id="cPhone" type="tel" inputMode="tel" dir="ltr" autoComplete="tel" placeholder={t.contact.mobilePh} value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={!!errs.phone} />
                 <span className="err" aria-live="polite">{errs.phone}</span>
               </div>
               <div className="field">
@@ -121,12 +122,12 @@ function ContactCard({ id, init }: { id: string; init: Init }) {
                 }}>
                   <optgroup label={t.contact.apartments}>
                     {MODELS.filter((m) => m.kind !== "roof").map((m) => (
-                      <option key={m.key} value={m.key}>{tx(m.name, lang)} · {m.area} m²</option>
+                      <option key={m.key} value={m.key}>{tx(m.name, lang)} · {sqm(m.area, lang)}</option>
                     ))}
                   </optgroup>
                   <optgroup label={t.contact.roofs}>
                     {MODELS.filter((m) => m.kind === "roof").map((m) => (
-                      <option key={m.key} value={m.key}>{tx(m.name, lang)} · {m.area} m²</option>
+                      <option key={m.key} value={m.key}>{tx(m.name, lang)} · {sqm(m.area, lang)}</option>
                     ))}
                   </optgroup>
                 </select>

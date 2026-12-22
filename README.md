@@ -20,24 +20,35 @@ npm run typecheck
 ## Routes
 
 Every page exists in Arabic (`/ar/...`, right-to-left) and English (`/en/...`, left-to-right). All pages are
-statically generated (42 HTML files). `/` redirects to `/ar`.
+statically generated (44 HTML files). `/` redirects to `/ar`.
 
 | Path (after `/ar` or `/en`) | Page |
 | --- | --- |
-| `` (home) | Hero from the client's original page, search bar, stats, map, about teaser, 6 layout cards, process, app, testimonials, articles, lead banner, FAQ, booking form |
+| `` (home) | Auto-playing slider hero (`01 من 04` / `01 / 04`, progress-bar thumbnails), stats, map with nearby landmarks, about teaser, 6 layout cards, process, app, testimonials, articles, lead banner, FAQ, booking form |
 | `/about` | Wasm story, the Shatt project, all 25 features with their icons, guarantees, stats, process |
-| `/projects` | Slider hero (`01 / 04`), summary strip, and the **layouts explorer**: search, status tabs (All / Available / Fully reserved / Sold out), rooms and area filters, Cards / Units / Map views |
-| `/projects/[slug]` | One layout (`model-a` … `model-g`, `roof-1` … `roof-4`): floor plan, price, specs, rooms, its units, booking and WhatsApp buttons, similar layouts |
+| `/projects` | The client's original hero (logo, headline, CTAs, facts) with a Shatt card: status, address, key figures, overview. Below it, the **project cards**: search, status tabs (All / Available / Under development / Sold out), unit-type filter, Cards / Map views |
+| `/projects/shatt` | The Shatt project: summary strip, the **layouts explorer** (search, status tabs, unit-type and area filters, Cards / Units / Map views), location with directions and nearby-landmark links |
+| `/projects/shatt/[layout]` | One layout (`model-a` … `model-g`, `roof-1` … `roof-4`): floor plan, price, specs, rooms, its units, booking and WhatsApp buttons, similar layouts |
 | `/units` | Floor-by-floor status of all 30 units, plus the typical-floor and annex plans |
 | `/blog`, `/blog/[slug]` | Article list and full articles |
-| `/contact` | Booking form, sales office with map link, FAQ |
+| `/contact` | Booking form, company office and project site (each with directions), FAQ |
 | anything else | Localized 404 page inside the site layout |
 
 The navbar and footer live in `app/[lang]/layout.tsx`, so they appear on every page, and every link goes to a real page.
 The **EN / ع** switch keeps the same page, query and hash (`/ar/projects?status=available` → `/en/projects?status=available`).
 
-Projects filters are kept in the URL, so a filtered view can be shared or bookmarked:
-`?status=available|reserved|sold`, `?type=studio|2br|3br|roof`, `?area=0..3`, `?q=text`, `?view=units|map`.
+Filters are kept in the URL, so a filtered view can be shared or bookmarked:
+- `/projects`: `?status=available|development|sold`, `?type=studio|2br|3br|roof`, `?q=text`, `?view=map`
+- `/projects/shatt`: `?status=available|reserved|sold`, `?type=studio|2br|3br|roof`, `?area=0..3`, `?q=text`, `?view=units|map`
+
+Old layout URLs redirect permanently: `/ar/projects/model-a` → `/ar/projects/shatt/model-a`, and `/ar/models` → `/ar/projects`.
+
+**Light / dark mode:** the moon/sun button in the header switches theme. Light is the default; the choice is saved in
+`localStorage` (`wasm-theme`) and applied before first paint. Dark mode uses deep teal (`#0d3b46`) with warm gold (`#b08944`);
+its tokens are the `[data-theme="dark"]` block in `globals.css`.
+
+**Numbers in Arabic:** ranges are written in words (`58 إلى 180`), so right-to-left text never flips them into `180–58`; areas use
+`م²`, prices keep `ر.س` after the amount. Phone numbers are isolated in `<bdi dir="ltr">`. Helpers: `range()`, `sqm()`, `money()` in `lib/data.ts`.
 
 The booking form accepts a hand-off from other pages: `/contact?model=A`, `/contact?unit=204`, `/contact?tab=1`
 (0 = book a visit, 1 = price quote, 2 = talk to sales). Clicking an available unit on any units board opens it this way.
@@ -49,9 +60,10 @@ open WhatsApp with a pre-filled message to the sales number.
 
 | What | Where |
 | --- | --- |
-| Phone, WhatsApp, email, FAL/Wafi licences, social links, app-store links, 360° tour, sold/reserved units | `SITE` in `lib/data.ts` |
+| Phone, WhatsApp, email, company office and project addresses with map links, FAL/Wafi licences, social links (incl. Facebook), app-store links, 360° tour, sold/reserved units | `SITE` in `lib/data.ts` |
+| Projects (cards, project page, map pins) | `PROJECTS` in `lib/data.ts` — real projects only |
 | Layouts, prices, areas, rooms, floor plans | `MODELS` in `lib/data.ts` |
-| Map pin and landmark coordinates | `PROJECT_COORDS`, `POI` in `lib/data.ts` |
+| Map pin and landmark coordinates, landmark map links | `PROJECT_COORDS`, `POI` in `lib/data.ts` |
 | Photos used anywhere on the page | `IMG` in `lib/data.ts` (swap a path to replace a photo) |
 | Testimonials, brand strip, articles (with full text) | `TESTIMONIALS`, `PARTNERS`, `ARTICLES` in `lib/data.ts` |
 | The 25 project features and guarantees | `FEATURES`, `GUARANTEES` in `lib/data.ts` |
@@ -62,13 +74,12 @@ open WhatsApp with a pre-filled message to the sales number.
 
 The client's original file did not contain these, so they are clearly marked placeholders:
 
-- `SITE.whatsapp` / `SITE.phone` — currently `966500000000`
 - `SITE.email` — empty (row hidden until set)
 - `SITE.fal`, `SITE.wafi` — licence numbers
-- `SITE.social`, `SITE.appStore`, `SITE.googlePlay` — empty (shown as disabled / "coming soon")
+- `SITE.social` (Facebook, X, Instagram, Snapchat, TikTok), `SITE.appStore`, `SITE.googlePlay` — empty (shown as disabled / "coming soon"; Facebook also appears in the header once set)
 - `TESTIMONIALS` — sample text, visibly labelled "نص توضيحي / Sample text"
 - `ARTICLES` — articles written from the project facts; dates are illustrative
-- `PROJECT_COORDS` and `POI` coordinates — approximate
+- `PROJECT_COORDS` and `POI` coordinates — approximate pin positions (every directions link uses the verified Google Maps URL); North Obhur Corniche has no verified link yet and uses a Google Maps search
 - `SITE.sold` / `SITE.reserved` and `SITE.sampleStatus` — sample availability
 - Higher-resolution photos: the original renders are 1000 px wide, so the full-bleed hero is slightly soft on large screens
 
