@@ -70,7 +70,7 @@ export const SITE = {
   /**
    * Unit status from the client's floor-status chart (متاح = available, محجوز = reserved, مباع = sold).
    * "pending" (قيد الحجز) is for a booking still being completed or its payment verified (see the terms page).
-   * Any unit not listed is available. Floors 2–4: unit n is model A..G (201 = 2A … 407 = 4G); roofs are 501–504.
+   * Any unit not listed is available. Floors 1–4: unit n is model A..G (101 = 1A … 407 = 4G); roofs are 501–504.
    */
   sold: [202, 302, 402, 403, 404, 406],
   reserved: [201, 303, 304, 306],
@@ -224,7 +224,8 @@ export const UNITS: Unit[] = (
     const n = i + 1;
     const id = floor * 100 + n;
     const status: UnitStatus = SITE.sold.includes(id) ? "sold" : SITE.reserved.includes(id) ? "reserved" : SITE.pending.includes(id) ? "pending" : "available";
-    const model: ModelKey | null = floor >= 2 && floor <= 4 ? TYPE_ORDER[n - 1] : floor === 5 ? ROOF_ORDER[n - 1] : null;
+    // Floors 1–4 follow the same plan: unit n is model A..G (101 = 1A … 407 = 4G); the annex holds roofs 1–4.
+    const model: ModelKey | null = floor <= 4 ? TYPE_ORDER[n - 1] : ROOF_ORDER[n - 1];
     return { id, floor, n, status, model };
   }),
 );
@@ -252,7 +253,7 @@ export const FLOOR_NAME: Record<number, L> = {
   5: { ar: "الملحق · الروفات", en: "Annex · Roofs" },
 };
 export const FLOOR_NOTE: Record<number, L> = {
-  1: { ar: "7 شقق وخدمات عامة", en: "7 apartments & shared services" },
+  1: { ar: "7 شقق · نماذج A إلى G", en: "7 apartments · models A–G" },
   2: { ar: "7 شقق · نماذج A إلى G", en: "7 apartments · models A–G" },
   3: { ar: "7 شقق · نماذج A إلى G", en: "7 apartments · models A–G" },
   4: { ar: "7 شقق · نماذج A إلى G", en: "7 apartments · models A–G" },
@@ -503,8 +504,8 @@ export const ARTICLES: Article[] = [
     body: [
       {
         p: {
-          ar: "تتكرر النماذج السبعة من A إلى G في الأدوار الثاني والثالث والرابع، ويضم الملحق أربعة روفات بأسطحها الخاصة. إليك طريقة سريعة للمقارنة.",
-          en: "The seven models, A to G, repeat on the second, third and fourth floors, and the annex holds four roof homes with private terraces. Here's a quick way to compare them.",
+          ar: "تتكرر النماذج السبعة من A إلى G في الأدوار من الأول إلى الرابع، ويضم الملحق أربعة روفات بأسطحها الخاصة. إليك طريقة سريعة للمقارنة.",
+          en: "The seven models, A to G, repeat on the first to fourth floors, and the annex holds four roof homes with private terraces. Here's a quick way to compare them.",
         },
       },
       {
