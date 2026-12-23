@@ -2,6 +2,7 @@
 
 import { useLang } from "./LangContext";
 import { Icon, type IconName } from "./Icons";
+import MobileSlider from "./MobileSlider";
 
 const ICONS: IconName[] = ["search", "calendar", "doc", "key"];
 
@@ -15,7 +16,7 @@ export default function Process() {
           <h2>{t.process.title}</h2>
           <p>{t.process.lead}</p>
         </div>
-        <ol className="steps">
+        <MobileSlider as="ol" className="steps" label={t.process.title}>
           {t.process.steps.map((s, k) => (
             <li className="step" key={s.t}>
               <span className="step-ic"><Icon name={ICONS[k]} size={24} /></span>
@@ -28,7 +29,7 @@ export default function Process() {
               <p>{s.d}</p>
             </li>
           ))}
-        </ol>
+        </MobileSlider>
       </div>
     </section>
   );

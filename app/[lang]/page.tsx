@@ -17,7 +17,7 @@ export default function Home() {
       <About />
       <Process />
       <Testimonials />
-      <Articles />
+      <Articles slider />
       <Faq />
       <Contact />
     </>
