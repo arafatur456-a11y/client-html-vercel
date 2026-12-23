@@ -1,6 +1,7 @@
 import PageHeader from "@/components/PageHeader";
 import BrandLockup from "@/components/BrandLockup";
 import Stats from "@/components/Stats";
+import About from "@/components/About";
 import Process from "@/components/Process";
 import LeadBanner from "@/components/LeadBanner";
 import { BRAND, IMG, tx } from "@/lib/data";
@@ -33,6 +34,7 @@ export default async function AboutPage({ params }: PageProps) {
         </div>
       </section>
 
+      <About alt />
       <Stats />
       <Process />
       <LeadBanner />
