@@ -115,7 +115,7 @@ const ar = {
   projects: {
     eyebrow: "النماذج والروفات",
     title: "كل نموذج.. مساحة لحياتك",
-    lead: "سبعة نماذج من A إلى G تتكرر في الأدوار الثاني والثالث والرابع، وأربعة روفات بأسطحها الخاصة.",
+    lead: "سبعة نماذج من A إلى G تتكرر في الأدوار من الأول إلى الرابع، وأربعة روفات بأسطحها الخاصة.",
     pills: { all: "الكل", studio: "استوديو", "2br": "غرفتان", "3br": "ثلاث غرف", roof: "روفات" },
     cards: "بطاقات",
     board: "حالة الوحدات",
@@ -161,8 +161,8 @@ const ar = {
   },
   articles: { eyebrow: "المدونة", title: "أحدث المقالات", lead: "دليلك لمعرفة شط وأبحر الشمالية قبل أن تقرر.", read: "اقرأ المقال", all: "كل المقالات" },
   lead: {
-    title: "فرص تُصنع لمن يسبق",
-    desc: "سجّل اهتمامك ليصلك فريق المبيعات بأفضل الوحدات المتاحة قبل اكتمال الحجز.",
+    title: "مستقبلك يبدأ باختيار اليوم",
+    desc: "سجّل اهتمامك الآن، واكتشف الوحدات السكنية التي تتناسب مع تطلعاتك وأسلوب حياتك.",
     name: "الاسم الكامل",
     phone: "0501234567",
     btn: "سجّل اهتمامي",
@@ -435,7 +435,7 @@ const en: Dict = {
   projects: {
     eyebrow: "Apartments & roofs",
     title: "Every layout, a space for your life",
-    lead: "Seven models, A to G, repeat on the second, third and fourth floors, plus four roof homes with private terraces.",
+    lead: "Seven models, A to G, repeat on the first to fourth floors, plus four roof homes with private terraces.",
     pills: { all: "All", studio: "Studio", "2br": "2 rooms", "3br": "3 rooms", roof: "Roofs" },
     cards: "Cards",
     board: "Unit status",
@@ -481,8 +481,8 @@ const en: Dict = {
   },
   articles: { eyebrow: "Blog", title: "Latest articles", lead: "Your guide to Shatt and North Obhur before you decide.", read: "Read article", all: "All articles" },
   lead: {
-    title: "Opportunities favour the early",
-    desc: "Register your interest and our sales team will reach you with the best available units before booking closes.",
+    title: "Your future starts with today's choice",
+    desc: "Register your interest now and discover the homes that suit your aspirations and lifestyle.",
     name: "Full name",
     phone: "0501234567",
     btn: "Register interest",
