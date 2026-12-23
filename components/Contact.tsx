@@ -9,10 +9,11 @@ import { IMG, MODELS, SITE, UNITS, fmtPhone, modelByKey, tx, unitLabel, waUrl, t
 import { normalizeSaudiMobile } from "@/lib/phone";
 
 /**
- * "نموذج A · 131 م²": each part sits in its own first-strong isolate (U+2068 … U+2069), so the Latin
- * letter and the number can't merge into one left-to-right run and flip the order inside an RTL <select>.
+ * "نموذج A · 131 م²" in Arabic. Right-to-left marks (U+200F) after the name and before the area pin the
+ * Latin letter and the number in place, so they cannot merge into one left-to-right run. Isolates
+ * (U+2066–2069) would be cleaner but Chrome ignores them in a closed <select>. English needs no marks.
  */
-const optLabel = (name: string, area: string) => `\u2068${name}\u2069 · \u2068${area}\u2069`;
+const optLabel = (name: string, area: string, rtl: boolean) => (rtl ? `\u200F${name}\u200F · \u200F${area}` : `${name} · ${area}`);
 
 type Init = { model?: ModelKey; unit?: number; tab?: number };
 
@@ -145,12 +146,12 @@ function ContactCard({ id, init }: { id: string; init: Init }) {
                 }}>
                   <optgroup label={t.contact.apartments}>
                     {MODELS.filter((m) => m.kind !== "roof").map((m) => (
-                      <option key={m.key} value={m.key}>{optLabel(tx(m.name, lang), sqm(m.area, lang))}</option>
+                      <option key={m.key} value={m.key}>{optLabel(tx(m.name, lang), sqm(m.area, lang), lang === "ar")}</option>
                     ))}
                   </optgroup>
                   <optgroup label={t.contact.roofs}>
                     {MODELS.filter((m) => m.kind === "roof").map((m) => (
-                      <option key={m.key} value={m.key}>{optLabel(tx(m.name, lang), sqm(m.area, lang))}</option>
+                      <option key={m.key} value={m.key}>{optLabel(tx(m.name, lang), sqm(m.area, lang), lang === "ar")}</option>
                     ))}
                   </optgroup>
                 </select>
