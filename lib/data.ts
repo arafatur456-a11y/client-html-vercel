@@ -68,11 +68,13 @@ export const SITE = {
   /** true only while the statuses below are sample data */
   sampleStatus: false,
   /**
-   * Unit status from the client's matrix (متاح = available, محجوز = قيد الحجز / pending, مباع = sold).
+   * Unit status from the client's floor-status chart (متاح = available, محجوز = reserved, مباع = sold).
+   * "pending" (قيد الحجز) is for a booking still being completed or its payment verified (see the terms page).
    * Any unit not listed is available. Floors 2–4: unit n is model A..G (201 = 2A … 407 = 4G); roofs are 501–504.
    */
-  sold: [101, 102, 105, 202, 302, 402, 403, 404, 406],
-  pending: [104, 201, 303, 304, 306],
+  sold: [202, 302, 402, 403, 404, 406],
+  reserved: [201, 303, 304, 306],
+  pending: [] as number[],
 };
 
 export type SocialKey = "facebook" | "x" | "instagram" | "snapchat" | "tiktok";
@@ -115,8 +117,8 @@ export type Kind = "studio" | "2br" | "3br" | "roof";
 
 export const KIND_LABEL: Record<Kind, L> = {
   studio: { ar: "استوديو", en: "Studio" },
-  "2br": { ar: "غرفتا نوم", en: "2 bedrooms" },
-  "3br": { ar: "ثلاث غرف نوم", en: "3 bedrooms" },
+  "2br": { ar: "غرفتان", en: "2 rooms" },
+  "3br": { ar: "ثلاث غرف", en: "3 rooms" },
   roof: { ar: "روف بسطح خاص", en: "Roof home" },
 };
 
@@ -202,7 +204,8 @@ export function money(n: number, lang: Lang): string {
 /* ---------- units ---------- */
 
 /** متاحة / قيد الحجز / مباعة */
-export type UnitStatus = "available" | "pending" | "sold";
+export type UnitStatus = "available" | "pending" | "reserved" | "sold";
+export const UNIT_STATUSES: UnitStatus[] = ["available", "pending", "reserved", "sold"];
 export type Unit = { id: number; floor: number; n: number; status: UnitStatus; model: ModelKey | null };
 
 const TYPE_ORDER: TypeKey[] = ["A", "B", "C", "D", "E", "F", "G"];
@@ -220,7 +223,7 @@ export const UNITS: Unit[] = (
   Array.from({ length: count }, (_, i) => {
     const n = i + 1;
     const id = floor * 100 + n;
-    const status: UnitStatus = SITE.sold.includes(id) ? "sold" : SITE.pending.includes(id) ? "pending" : "available";
+    const status: UnitStatus = SITE.sold.includes(id) ? "sold" : SITE.reserved.includes(id) ? "reserved" : SITE.pending.includes(id) ? "pending" : "available";
     const model: ModelKey | null = floor >= 2 && floor <= 4 ? TYPE_ORDER[n - 1] : floor === 5 ? ROOF_ORDER[n - 1] : null;
     return { id, floor, n, status, model };
   }),
@@ -231,13 +234,11 @@ export const countBy = (s: UnitStatus) => UNITS.filter((u) => u.status === s).le
 export const availableOf = (k: ModelKey) => UNITS.filter((u) => u.model === k && u.status === "available").length;
 export const unitsOf = (k: ModelKey) => UNITS.filter((u) => u.model === k).length;
 
-export type LayoutStatus = "available" | "pending" | "sold";
-/** A layout is "available" while any of its units is; "pending" when none are free but some are still being booked. */
+export type LayoutStatus = UnitStatus;
+/** A layout takes the "best" status among its units: available, then pending, then reserved, else sold. */
 export function layoutStatus(k: ModelKey): LayoutStatus {
   const us = UNITS.filter((u) => u.model === k);
-  if (us.some((u) => u.status === "available")) return "available";
-  if (us.some((u) => u.status === "pending")) return "pending";
-  return "sold";
+  return UNIT_STATUSES.find((s) => us.some((u) => u.status === s)) ?? "sold";
 }
 export const MIN_PRICE = Math.min(...MODELS.map((m) => m.price));
 

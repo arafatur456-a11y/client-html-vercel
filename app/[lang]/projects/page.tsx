@@ -1,6 +1,7 @@
 import ProjectsHero from "@/components/ProjectsHero";
 import ProjectsList from "@/components/ProjectsList";
 import LeadBanner from "@/components/LeadBanner";
+import ProjectDetails from "@/components/ProjectDetails";
 import { IMG } from "@/lib/data";
 import { langOf, type PageProps } from "@/lib/page";
 import { pageMeta } from "@/lib/seo";
@@ -11,11 +12,12 @@ export async function generateMetadata({ params }: PageProps) {
 }
 
 export default async function ProjectsPage({ params }: PageProps) {
-  const { t } = await langOf(params);
+  const { lang, t } = await langOf(params);
   const p = t.pages;
   return (
     <>
       <ProjectsHero />
+      <ProjectDetails lang={lang} />
       <section className="sec">
         <div className="wrap">
           <div className="head">

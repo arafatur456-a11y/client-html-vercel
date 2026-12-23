@@ -25,11 +25,11 @@ statically generated (48 HTML files). `/` redirects to `/ar`.
 | Path (after `/ar` or `/en`) | Page |
 | --- | --- |
 | `` (home) | Auto-playing slider hero (`01 / 04` counter, segmented progress bar with slide titles, previous/next arrows; pauses on hover or focus over the controls), stats, map with nearby landmarks, about teaser, 6 layout cards, process, testimonials, articles, lead banner, FAQ, booking form |
-| `/about` | Wasm story, the Shatt project, all 25 features with their icons, guarantees, stats, process |
-| `/projects` | The client's original hero (logo, headline, CTAs, facts) with a Shatt card: status, address, key figures, overview. Below it, the **project cards**: search, status tabs (All plus only the statuses the projects have, today Under development), unit-type filter, Cards / Map views |
-| `/projects/shatt` | The Shatt project: summary strip, the **layouts explorer** (search, status tabs, unit-type and area filters, Cards / Units / Map views), location with directions and nearby-landmark links |
+| `/about` | Wasm story, stats, process |
+| `/projects` | The client's original hero (logo, headline, CTAs, facts) with a Shatt card: status, address, key figures, overview. Below it, the Shatt story, all features and the guarantees (moved from About), then the **project cards**: search, status tabs (All plus only the statuses the projects have, today Under development), unit-type filter, Cards / Map views |
+| `/projects/shatt` | The Shatt project: summary strip, the **layouts explorer** (search, status tabs, unit-type and area filters, Cards / Units views; Units shows the floor plans under the board), location with directions and nearby-landmark links |
 | `/projects/shatt/[layout]` | One layout (`model-a` … `model-g`, `roof-1` … `roof-4`): floor plan, price, specs, rooms, its units, booking and WhatsApp buttons, similar layouts |
-| `/units` | Floor-by-floor status of all 32 units with an All / Available / Pending / Sold filter, plus the typical-floor and annex plans |
+| `/units` | Floor-by-floor status of all 32 units with an All / Available / Pending / Reserved / Sold filter, plus the typical-floor and annex plans |
 | `/blog`, `/blog/[slug]` | Article list and full articles |
 | `/contact` | Booking form (Book a visit / Request a quote), company office and project site (each with directions), FAQ |
 | `/terms` | Terms & Conditions and the Reservation, Cancellation & Refund Policy (the client's text, `lib/legal.ts`) |
@@ -41,7 +41,7 @@ The **EN / ع** switch keeps the same page, query and hash (`/ar/projects?status
 
 Filters are kept in the URL, so a filtered view can be shared or bookmarked:
 - `/projects`: `?status=available|development|sold`, `?type=studio|2br|3br|roof`, `?q=text`, `?view=map`
-- `/projects/shatt`: `?status=available|pending|sold`, `?type=studio|2br|3br|roof`, `?area=0..3`, `?q=text`, `?view=units|map`
+- `/projects/shatt`: `?status=available|pending|reserved|sold`, `?type=studio|2br|3br|roof`, `?area=0..3`, `?q=text`, `?view=units`
 
 Old layout URLs redirect permanently: `/ar/projects/model-a` → `/ar/projects/shatt/model-a`, and `/ar/models` → `/ar/projects`.
 

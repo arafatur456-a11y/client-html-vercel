@@ -3,10 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useLang } from "./LangContext";
-import { FLOOR_NAME, FLOOR_NOTE, SITE, UNITS, tx, unitLabel, type ModelKey, type Unit, type UnitStatus } from "@/lib/data";
+import { FLOOR_NAME, FLOOR_NOTE, SITE, UNITS, tx, unitLabel, type ModelKey, type Unit, type UnitStatus, UNIT_STATUSES } from "@/lib/data";
 
 type Show = UnitStatus | "all";
-const SHOW: Show[] = ["all", "available", "pending", "sold"];
+const SHOW: Show[] = ["all", ...UNIT_STATUSES];
 
 /**
  * Floor-by-floor unit status with an All / Available / Pending / Sold filter (units that don't match are dimmed,

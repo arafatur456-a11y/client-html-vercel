@@ -7,6 +7,7 @@ import { LangProvider } from "@/components/LangContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Motion from "@/components/Motion";
+import BackToTop from "@/components/BackToTop";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
@@ -79,8 +80,9 @@ export default async function RootLayout({ children, params }: { children: React
         <LangProvider lang={lang as Lang}>
           <a className="skip" href="#main">{lang === "ar" ? "انتقل إلى المحتوى" : "Skip to content"}</a>
           <Navbar />
-          <main id="main">{children}</main>
+          <main id="main" tabIndex={-1}>{children}</main>
           <Footer />
+          <BackToTop />
           <Motion />
         </LangProvider>
       </body>

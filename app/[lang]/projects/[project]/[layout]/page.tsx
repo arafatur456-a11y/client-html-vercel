@@ -46,7 +46,7 @@ export default async function ModelPage({ params }: P) {
     [t.pages.summary.units, String(unitsOf(m.key))],
     [t.pages.summary.available, String(avail)],
   ];
-  const badge = st === "available" ? t.projects.availableN(avail) : st === "pending" ? t.pages.status.pending : t.projects.soldOut;
+  const badge = st === "available" ? t.projects.availableN(avail) : st === "pending" || st === "reserved" ? t.pages.status[st] : t.projects.soldOut;
 
   return (
     <>
@@ -67,7 +67,7 @@ export default async function ModelPage({ params }: P) {
 
           <aside className="detail-card">
             <div className="detail-badges">
-              <span className={"badge " + (st === "available" ? "badge-ok" : st === "pending" ? "badge-warn" : "badge-muted")}>
+              <span className={"badge " + (st === "available" ? "badge-ok" : st === "pending" || st === "reserved" ? "badge-warn" : "badge-muted")}>
                 <i className="dot" /> {badge}
               </span>
               <span className="badge badge-sea">{t.pages.offPlan}</span>
