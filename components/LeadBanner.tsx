@@ -50,7 +50,7 @@ export default function LeadBanner() {
               {url && (
                 <span>
                   {t.lead.done}{" "}
-                  <a href={url} target="_blank" rel="noopener" className="link link-light">{t.lead.open} <Icon name="arrow" size={14} className="flip" /></a>
+                  <a href={url} target="_blank" rel="noopener noreferrer" className="link link-light">{t.lead.open} <Icon name="arrow" size={14} className="flip" /></a>
                 </span>
               )}
             </div>

@@ -92,7 +92,7 @@ export default function NavContact({ onOpen }: { onOpen?: () => void }) {
                 <a
                   className="np-item"
                   href={open === "call" ? "tel:+" + n : "https://wa.me/" + n}
-                  {...(open === "wa" ? { target: "_blank", rel: "noopener" } : {})}
+                  {...(open === "wa" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   onClick={() => setPop(null)}
                 >
                   {open === "call" ? <Icon name="phone" size={16} /> : <WhatsAppSvg size={16} />}

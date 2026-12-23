@@ -50,7 +50,7 @@ export default async function ArticlePage({ params }: P) {
               <Link className="btn btn-brass" href={`/${lang}/contact#book`}>
                 <Icon name="calendar" size={18} /> {t.contact.tabs[0]}
               </Link>
-              <a className="btn btn-wa" href={waUrl(t.waHello)} target="_blank" rel="noopener">
+              <a className="btn btn-wa" href={waUrl(t.waHello)} target="_blank" rel="noopener noreferrer">
                 <WhatsAppSvg size={18} /> {t.whatsapp}
               </a>
             </div>

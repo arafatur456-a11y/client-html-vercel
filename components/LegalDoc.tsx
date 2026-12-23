@@ -49,7 +49,7 @@ export default function LegalDoc({ doc, lang }: { doc: Doc; lang: Lang }) {
           <div className="legal-card">
             <b>{tx(t.legal.company, lang)}</b>
             <p>
-              <Icon name="pin" size={16} /> <a href={SITE.office.mapUrl} target="_blank" rel="noopener">{tx(SITE.office.address, lang)}</a>
+              <Icon name="pin" size={16} /> <a href={SITE.office.mapUrl} target="_blank" rel="noopener noreferrer">{tx(SITE.office.address, lang)}</a>
             </p>
             {[SITE.phone, SITE.whatsapp].map((n) => (
               <p key={n}>

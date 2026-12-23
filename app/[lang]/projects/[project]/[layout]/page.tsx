@@ -108,7 +108,7 @@ export default async function ModelPage({ params }: P) {
                   <Icon name="calendar" size={18} /> {d.sales}
                 </Link>
               )}
-              <a className="btn btn-wa btn-block" href={waUrl(d.askMsg(name))} target="_blank" rel="noopener">
+              <a className="btn btn-wa btn-block" href={waUrl(d.askMsg(name))} target="_blank" rel="noopener noreferrer">
                 <WhatsAppSvg size={18} /> {d.ask}
               </a>
             </div>
