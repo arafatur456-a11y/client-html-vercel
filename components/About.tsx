@@ -7,10 +7,11 @@ import { Icon } from "./Icons";
 import BrandLockup from "./BrandLockup";
 import { FEATURE_GROUPS, IMG, tx } from "@/lib/data";
 
-export default function About({ more = "/projects#shatt", moreLabel }: { more?: string; moreLabel?: string }) {
+/** Company section ("From the first idea to after handover"). `alt` uses the tinted background, for pages where the previous section is plain. */
+export default function About({ more = "/projects/shatt#shatt", moreLabel, alt }: { more?: string; moreLabel?: string; alt?: boolean }) {
   const { t, lang, href } = useLang();
   return (
-    <section className="sec" id="about">
+    <section className={alt ? "sec sec-alt" : "sec"} id="about">
       <div className="wrap about">
         <div className="collage">
           {/* The client's renders have transparent wavy edges, so they are shown zoomed in as backgrounds. */}

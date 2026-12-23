@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import ProjectsExplorer from "@/components/ProjectsExplorer";
 import LeadBanner from "@/components/LeadBanner";
+import ProjectDetails from "@/components/ProjectDetails";
 import { Icon } from "@/components/Icons";
 import { LANGS, POI, PROJECTS, money, projectBySlug, range, tx } from "@/lib/data";
 import { langOf, type PageProps } from "@/lib/page";
@@ -54,7 +55,9 @@ export default async function ProjectPage({ params }: P) {
           </dl>
         </div>
       </section>
-      <section className="sec sec-top">
+      {/* Shatt's story, features and guarantees (the copy is Shatt's, so only on its page). */}
+      {p.slug === "shatt" && <ProjectDetails lang={lang} />}
+      <section className={p.slug === "shatt" ? "sec" : "sec sec-top"}>
         <div className="wrap">
           <div className="head">
             <span className="eyebrow">{t.projects.eyebrow}</span>
