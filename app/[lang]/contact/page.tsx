@@ -1,6 +1,7 @@
 import PageHeader from "@/components/PageHeader";
 import Contact from "@/components/Contact";
 import Faq from "@/components/Faq";
+import SiteMap from "@/components/SiteMap";
 import { Icon, WhatsAppSvg } from "@/components/Icons";
 import { IMG, SITE, fmtPhone, tx, waUrl } from "@/lib/data";
 import { langOf, type PageProps } from "@/lib/page";
@@ -34,9 +35,7 @@ export default async function ContactPage({ params }: PageProps) {
             </a>
           </div>
           <div className="hq-txt hq-site">
-            <a className="hq-map" href={SITE.site.mapUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t.pages.project.directions}: ${c.siteTitle}`}>
-              <img src={IMG.map} alt={c.siteTitle} width={1000} height={562} loading="lazy" />
-            </a>
+            <SiteMap />
             <span className="eyebrow">{c.site}</span>
             <h2>{c.siteTitle}</h2>
             <ul>
