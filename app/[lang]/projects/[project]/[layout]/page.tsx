@@ -1,10 +1,11 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import ModelCard from "@/components/ModelCard";
 import UnitsBoard from "@/components/UnitsBoard";
 import { Icon, WhatsAppSvg } from "@/components/Icons";
-import { IMG, KIND_LABEL, LANGS, MODELS, SHATT, availableOf, layoutHref, layoutStatus, modelBySlug, modelSlug, money, sqm, tx, unitsOf, waUrl } from "@/lib/data";
+import { IMG, KIND_LABEL, LANGS, MODELS, SHATT, availableOf, layoutHref, layoutStatus, modelBySlug, modelSlug, money, roomIconUrl, sqm, tx, unitsOf, waUrl } from "@/lib/data";
 import { langOf, type PageProps } from "@/lib/page";
 import { pageMeta } from "@/lib/seo";
 
@@ -92,7 +93,8 @@ export default async function ModelPage({ params }: P) {
             <ul className="detail-rooms">
               {m.rooms.map((r) => (
                 <li key={r.en}>
-                  <Icon name="check" size={16} /> {tx(r, lang)}
+                  <span className="room-ic" aria-hidden="true" style={{ "--m": `url(${roomIconUrl(r.icon)})` } as CSSProperties} />
+                  <span>{tx(r, lang)}</span>
                 </li>
               ))}
             </ul>

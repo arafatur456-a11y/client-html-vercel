@@ -618,7 +618,9 @@ a.soc:hover { background: var(--brass); border-color: var(--brass); color: var(-
 .detail-specs dd { margin: 0; font-weight: 700; font-size: 15px; }
 .detail-rooms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: 14.5px; }
 .detail-rooms li { display: flex; align-items: center; gap: 8px; }
-.detail-rooms svg { color: var(--ok); flex: none; }
+.detail-rooms li { min-height: 36px; }
+/* Room icons from the original HTML, drawn as masks so they take the theme colour (teal in light, mist in dark). */
+.room-ic { flex: none; width: 26px; height: 26px; background-color: var(--sea-text); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
 .detail-cta { display: grid; gap: 10px; }
 .gallery { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 220px 220px; gap: 14px; }
 .gal-item { border-radius: 18px; background: var(--stone) center / cover no-repeat; box-shadow: var(--shadow); }
