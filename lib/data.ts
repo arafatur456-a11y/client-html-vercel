@@ -270,8 +270,8 @@ export const FLOOR_NOTE: Record<number, L> = {
 
 /* ---------- location ---------- */
 
-/** Approximate coordinates — replace PROJECT_COORDS with the exact site pin. */
-export const PROJECT_COORDS: [number, number] = [21.7725, 39.1105];
+/** Shatt site pin, from the client's Google Maps link (SITE.site.mapUrl): 21°46'41.7"N 39°04'10.3"E, Al-Yaqoot, North Obhur. */
+export const PROJECT_COORDS: [number, number] = [21.778245, 39.06952];
 
 export type PoiIcon = "wave" | "hospital" | "stadium" | "tower" | "plane";
 const gmaps = (q: string) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);

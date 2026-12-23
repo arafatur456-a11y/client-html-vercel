@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { useLang } from "./LangContext";
 import { Icon } from "./Icons";
+import MobileSlider from "./MobileSlider";
 import { ARTICLES, tx, type Article } from "@/lib/data";
 
-export default function Articles({ items = ARTICLES, heading = true, title }: { items?: Article[]; heading?: boolean; title?: string }) {
+/** `slider`: on small screens the cards become a swipeable slider (Home); elsewhere they stack. */
+export default function Articles({ items = ARTICLES, heading = true, title, slider = false }: { items?: Article[]; heading?: boolean; title?: string; slider?: boolean }) {
   const { t, lang, href } = useLang();
   return (
     <section className="sec" id="articles">
@@ -24,7 +27,7 @@ export default function Articles({ items = ARTICLES, heading = true, title }: { 
             )}
           </div>
         )}
-        <div className="agrid">
+        <Grid slider={slider} label={title ?? t.articles.title}>
           {items.map((a) => {
             const link = href("/blog/" + a.slug);
             return (
@@ -45,8 +48,12 @@ export default function Articles({ items = ARTICLES, heading = true, title }: { 
             </article>
             );
           })}
-        </div>
+        </Grid>
       </div>
     </section>
   );
+}
+
+function Grid({ slider, label, children }: { slider: boolean; label: string; children: ReactNode }) {
+  return slider ? <MobileSlider className="agrid" label={label}>{children}</MobileSlider> : <div className="agrid">{children}</div>;
 }

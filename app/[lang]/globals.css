@@ -1050,3 +1050,31 @@ a.soc:hover { background: var(--brass); border-color: var(--brass); color: var(-
 @media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
 /* Leave room under the footer's last line so the back-to-top button never covers it on phones. */
 @media (max-width: 600px) { .foot-bar { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); } }
+
+/* ---------- MobileSlider: a grid on desktop, a swipeable one-by-one slider on phones ---------- */
+.msl-ctrl { display: none; }
+@media (max-width: 640px) {
+  .msl-track.msl-track {
+    display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+    /* Bleed to the screen edges so a swipe starts anywhere, while slides line up with the page margin. */
+    margin-inline: -20px; padding: 4px 20px 8px; scroll-padding-inline: 20px;
+  }
+  .msl-track::-webkit-scrollbar { display: none; }
+  .msl-track > * { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; }
+  .agrid.msl-track > * { flex-basis: 88%; }
+  .steps.msl-track::before { display: none; }
+  /* Steps and feature groups get a card so each slide reads as one panel. */
+  .steps.msl-track > .step, .fgrid.msl-track > .fgroup { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px 18px; }
+  .fgrid.msl-track > .fgroup { align-content: start; }
+  .msl-ctrl { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 18px; }
+  .msl-arrow { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; transition: background .2s, opacity .2s; }
+  .msl-arrow:hover:not(:disabled) { background: var(--paper); }
+  .msl-arrow:disabled { opacity: .35; cursor: default; }
+  .msl-dots { display: flex; align-items: center; gap: 4px; }
+  /* 24px hit area, 8px dot. */
+  .msl-dot { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+  .msl-dot::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: var(--line); transition: width .25s, background .25s; }
+  .msl-dot.is-on::before { width: 22px; background: var(--brass); }
+  .msl-dot.is-on { width: 34px; }
+}

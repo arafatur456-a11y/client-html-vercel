@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import MobileSlider from "./MobileSlider";
 import { FEATURES, GUARANTEES, IMG, tx, type Lang } from "@/lib/data";
 import { DICT } from "@/lib/i18n";
 
@@ -27,7 +28,7 @@ export default function ProjectDetails({ lang }: { lang: Lang }) {
             <h2>{p.features.title}</h2>
             <p>{p.features.lead}</p>
           </div>
-          <div className="fgrid">
+          <MobileSlider className="fgrid" label={p.features.title}>
             {FEATURES.map((g) => (
               <div className="fgroup" key={g.title.en}>
                 <h3>{tx(g.title, lang)}</h3>
@@ -42,7 +43,7 @@ export default function ProjectDetails({ lang }: { lang: Lang }) {
                 ))}
               </div>
             ))}
-          </div>
+          </MobileSlider>
         </div>
       </section>
 

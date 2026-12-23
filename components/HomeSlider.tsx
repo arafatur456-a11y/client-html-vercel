@@ -20,7 +20,7 @@ const longest = Math.max(...GUARANTEES.map((g) => +g.years));
 /** Slide images, metrics and links; all text comes from `t.hero.items` in lib/i18n.ts. */
 const SLIDES: { img: string; pos: string; metrics: (lang: Lang) => string[]; cta: string; cta2: string }[] = [
   { img: IMG.front, pos: "center 40%", metrics: (l) => [String(TOTAL_UNITS), String(countBy("available")), range(MIN_AREA, MAX_AREA, l)], cta: `/projects/${SHATT.slug}`, cta2: INTEREST_PATH },
-  { img: IMG.angle, pos: "center 55%", metrics: (l) => [String(apts.length), areas(apts, l), money(from(apts), l)], cta: `/projects/${SHATT.slug}#list`, cta2: "/contact?model=A" },
+  { img: IMG.angle, pos: "center 55%", metrics: (l) => [String(apts.length), areas(apts, l), money(from(apts), l)], cta: `/projects/${SHATT.slug}?type=apt#list`, cta2: "/contact?model=A" },
   { img: IMG.living, pos: "center 60%", metrics: (l) => [String(roofs.length), areas(roofs, l), money(from(roofs), l)], cta: `/projects/${SHATT.slug}?type=roof#list`, cta2: "/contact?model=R1" },
   { img: IMG.kitchen, pos: "center 50%", metrics: () => [String(featureCount), String(longest), "10"], cta: "/projects/shatt#features", cta2: INTEREST_PATH },
 ];

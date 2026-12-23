@@ -70,6 +70,8 @@ export default function Motion() {
     const raf = requestAnimationFrame(() => {
       document.querySelectorAll<HTMLElement>(SINGLE).forEach((el) => mark(el));
       document.querySelectorAll<HTMLElement>(GROUPS).forEach((g) => {
+        // A grid shown as a mobile slider scrolls sideways: slides off to the side must not wait for a reveal.
+        if (g.classList.contains("msl-track") && g.scrollWidth > g.clientWidth + 1) return;
         Array.from(g.children).forEach((c, k) => mark(c as HTMLElement, Math.min(k, 6) * 90));
       });
     });

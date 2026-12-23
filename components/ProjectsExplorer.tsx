@@ -11,14 +11,16 @@ import { KIND_LABEL, MODELS, layoutStatus, UNIT_STATUSES, type Kind, type Layout
 
 type Status = LayoutStatus | "all";
 type View = "cards" | "units";
-type Filters = { status: Status; type: Kind | "all"; area: AreaBand; q: string; view: View };
+/** "apt" = every apartment model (A–G), i.e. everything but the roofs. */
+type TypeFilter = Kind | "all" | "apt";
+type Filters = { status: Status; type: TypeFilter; area: AreaBand; q: string; view: View };
 
 const STATUSES: Status[] = ["all", ...UNIT_STATUSES];
 
 function read(sp: URLSearchParams | null): Filters {
   const g = (k: string) => sp?.get(k) ?? "";
   const status = STATUSES.includes(g("status") as Status) ? (g("status") as Status) : "all";
-  const type = KINDS.includes(g("type") as Kind) ? (g("type") as Kind) : "all";
+  const type: TypeFilter = g("type") === "apt" ? "apt" : KINDS.includes(g("type") as Kind) ? (g("type") as Kind) : "all";
   const area = ["0", "1", "2", "3"].includes(g("area")) ? (g("area") as AreaBand) : "";
   // Old ?view=map links fall back to the cards view (the map tab was removed).
   const view: View = g("view") === "units" ? "units" : "cards";
@@ -41,7 +43,7 @@ const norm = (s: string) => s.toLowerCase().replace(/[\u064B-\u0652]/g, "").repl
 
 function matches(f: Filters, m: (typeof MODELS)[number]) {
   if (f.status !== "all" && layoutStatus(m.key) !== f.status) return false;
-  if (f.type !== "all" && m.kind !== f.type) return false;
+  if (f.type === "apt" ? m.kind === "roof" : f.type !== "all" && m.kind !== f.type) return false;
   if (f.area) {
     const [lo, hi] = AREA_BANDS[+f.area];
     if (m.area < lo || m.area >= hi) return false;
@@ -88,8 +90,9 @@ function Explorer({ f }: { f: Filters }) {
         <div className="ex-selects">
           <label className="mini-sel">
             <span>{t.search.rooms}</span>
-            <select value={f.type} onChange={(e) => set({ type: e.target.value as Kind | "all" })}>
+            <select value={f.type} onChange={(e) => set({ type: e.target.value as TypeFilter })}>
               <option value="all">{t.search.any}</option>
+              <option value="apt">{t.search.apts}</option>
               {KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k][lang]}</option>)}
             </select>
           </label>
