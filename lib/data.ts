@@ -279,7 +279,7 @@ export const POI: { name: L; icon: PoiIcon; time: L; coords: [number, number]; u
   { name: { ar: "كورنيش أبحر الشمالية", en: "North Obhur Corniche" }, icon: "wave", time: { ar: "5 دقائق", en: "5 min" }, coords: [21.770198, 39.055399], url: "https://www.google.com/maps?q=21.770198,39.055399" },
   { name: { ar: "مجمع الملك عبدالله الطبي", en: "King Abdullah Medical Complex" }, icon: "hospital", time: { ar: "7 دقائق", en: "7 min" }, coords: [21.7375, 39.1585], url: "https://maps.app.goo.gl/mZos3HYDxkwDqsxf7" },
   { name: { ar: "ملعب الجوهرة", en: "Al-Jawhara Stadium" }, icon: "stadium", time: { ar: "12 دقيقة", en: "12 min" }, coords: [21.7631, 39.1648], url: "https://maps.app.goo.gl/SaMGzFhERvck69sm9" },
-  { name: { ar: "برج جدة", en: "Jeddah Tower" }, icon: "tower", time: { ar: "15 دقيقة", en: "15 min" }, coords: [21.7339, 39.0989], url: "https://maps.app.goo.gl/5TYSqAUbDso9tkCy8" },
+  { name: { ar: "برج جدة", en: "Jeddah Tower" }, icon: "tower", time: { ar: "15 دقيقة", en: "15 min" }, coords: [21.7329902, 39.0796545], url: "https://maps.app.goo.gl/5TYSqAUbDso9tkCy8" },
   { name: { ar: "مطار الملك عبد العزيز الدولي", en: "King Abdulaziz International Airport" }, icon: "plane", time: { ar: "25 دقيقة", en: "25 min" }, coords: [21.6796, 39.1565], url: "https://maps.app.goo.gl/HDyCUwn7WdhArh3ZA" },
 ];
 
