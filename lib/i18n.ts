@@ -4,7 +4,7 @@ const ar = {
   dir: "rtl" as "rtl" | "ltr",
   other: "EN",
   otherLabel: "English",
-  nav: { home: "الرئيسية", about: "من نحن", projects: "المشاريع", units: "الوحدات المتاحة", blog: "المدونة", contact: "تواصل معنا" },
+  nav: { home: "الرئيسية", about: "من نحن", projects: "المشاريع", blog: "المدونة", contact: "تواصل معنا" },
   bookCta: "سجّل اهتمامك",
   call: "اتصل بنا",
   whatsapp: "واتساب",
@@ -42,7 +42,7 @@ const ar = {
         sub: "سبعة نماذج من A إلى G",
         desc: "ستوديوهات وشقق بغرفتين وثلاث غرف في الأدوار المتكررة، بواجهات متعددة وتشطيبات فاخرة ومساحات تناسب الجميع.",
         metrics: ["نماذج شقق", "المساحات م²", "الأسعار تبدأ من"],
-        cta: "حالة الشقق",
+        cta: "تصفّح الشقق",
         cta2: "احجز شقتك",
       },
       {
@@ -286,7 +286,6 @@ const ar = {
     from: "السعر",
     clear: "مسح الفلاتر",
     allUnits: "حالة كل الوحدات",
-    units: { title: "الوحدات المتاحة", lead: "اختر وحدتك من 32 وحدة في شط. اضغط على أي وحدة متاحة لتنتقل إلى نموذج الحجز بها." },
     detail: {
       back: "كل النماذج",
       unitsTitle: "وحدات هذا النموذج",
@@ -324,7 +323,7 @@ const en: Dict = {
   dir: "ltr",
   other: "ع",
   otherLabel: "العربية",
-  nav: { home: "Home", about: "About", projects: "Projects", units: "Available Units", blog: "Blog", contact: "Contact" },
+  nav: { home: "Home", about: "About", projects: "Projects", blog: "Blog", contact: "Contact" },
   bookCta: "Register interest",
   call: "Call us",
   whatsapp: "WhatsApp",
@@ -362,7 +361,7 @@ const en: Dict = {
         sub: "Seven layouts, A to G",
         desc: "Studios, two- and three-room apartments on the typical floors, with several façades, premium finishes and sizes for every stage of life.",
         metrics: ["Apartment layouts", "Sizes m²", "Prices from"],
-        cta: "Apartment availability",
+        cta: "Browse apartments",
         cta2: "Book your apartment",
       },
       {
@@ -606,7 +605,6 @@ const en: Dict = {
     from: "Price",
     clear: "Clear filters",
     allUnits: "Status of all units",
-    units: { title: "Available units", lead: "Choose from 32 units in Shatt. Tap any available unit to book it." },
     detail: {
       back: "All layouts",
       unitsTitle: "Units of this layout",

@@ -1,6 +1,6 @@
 import { IMG, type Lang } from "@/lib/data";
 
-/** Typical-floor and annex plans side by side, at their natural proportions. Used on /units and in the Units tab. */
+/** Typical-floor and annex plans side by side, at their natural proportions. Used in the Units tab of the project page. */
 export default function FloorPlans({ lang }: { lang: Lang }) {
   const ar = lang === "ar";
   return (

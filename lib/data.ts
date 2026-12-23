@@ -77,6 +77,9 @@ export const SITE = {
   pending: [] as number[],
 };
 
+/** Contact page with the "Register interest" tab open: the target of every register-interest CTA. */
+export const INTEREST_PATH = "/contact?tab=1#book";
+
 export type SocialKey = "facebook" | "x" | "instagram" | "snapchat" | "tiktok";
 
 export function fmtPhone(n: string): string {
