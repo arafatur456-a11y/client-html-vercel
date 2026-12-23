@@ -31,11 +31,16 @@ const P: Record<string, string> = {
   copy: "M9 9h11v11H9zM5 15H4V4h11v1",
   sun: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-13v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4",
   moon: "M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z",
+  // Ownership steps: floor plan, booked visit, signed contract, handover.
+  plan: "M3.5 4.5h17v15h-17zM3.5 11.5H10V4.5M10 15.5v4M14 4.5v5.5h6.5M14 14h6.5",
+  calCheck: "M4 5.5h16V20H4zM4 10h16M8.5 3v4M15.5 3v4M9 15l2 2 4-4.5",
+  contract: "M6 3h8.5L19 7.5V21H6zM14 3v5h5M9 12h7M9 15.5h4M13.5 19c1-.9 1.7-1.6 2.3-1.6.7 0 .5 1.1 1.2 1.1.4 0 .8-.3 1-.5",
+  handover: "M3.5 11 12 4l8.5 7M5.5 9.5V20h13V9.5M10 20v-5.5h4V20",
 };
 
 export type IconName = keyof typeof P;
 
-export function Icon({ name, size = 20, className }: { name: IconName; size?: number; className?: string }) {
+export function Icon({ name, size = 20, className, weight }: { name: IconName; size?: number; className?: string; weight?: number }) {
   const fill = name === "star" || name === "play";
   return (
     <svg
@@ -46,7 +51,7 @@ export function Icon({ name, size = 20, className }: { name: IconName; size?: nu
       aria-hidden="true"
       fill={fill ? "currentColor" : "none"}
       stroke="currentColor"
-      strokeWidth={fill ? 0 : 1.8}
+      strokeWidth={fill ? 0 : (weight ?? 1.8)}
       strokeLinecap="round"
       strokeLinejoin="round"
     >

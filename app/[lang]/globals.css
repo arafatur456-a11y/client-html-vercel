@@ -37,28 +37,33 @@
   --warn-bg: #f4ecdc;
   --hl-bg: #faf7f1;
   --sea-bg: #e8f0f3;
+  /* dark feature blocks (guarantees, lead banner, brand panel, home hero copy) */
+  --hero-bg: var(--sea);
   color-scheme: light;
 }
 
 /* Dark mode: deep teal surfaces with warm gold accents. Light (above) stays the default. */
+/* Values from the client's reference HTML dark theme: bg #0C2029, surface #112C38, surface-2 #17394A,
+   line #25495A, ink #E5E1DD, muted #9FBCC8, sea #8FBFD0, hero-bg #12394A, sea-deep #0B2531, brass #C4A66A. */
 [data-theme="dark"] {
-  --bg: #08262e;
-  --bg-alt: #0b2f38;
-  --card: #0d3b46;
-  --stone: #123f4a;
-  --ink: #eef0ec;
-  --muted: #a8bdc2;
-  --line: #1d4b56;
-  --sea: #14505f;
-  --sea-deep: #0d3b46;
-  --night: #051a20;
-  --brass: #b08944;
-  --brass-hi: #c9a25e;
-  --accent-text: #d6b46e;
-  --mist: #9fcbd8;
-  --ok: #52c493;
-  --sold: #7d8b8f;
-  --sea-text: #8fc6d6;
+  --bg: #0c2029;
+  --bg-alt: #112c38;
+  --card: #112c38;
+  --stone: #17394a;
+  --ink: #e5e1dd;
+  --muted: #9fbcc8;
+  --line: #25495a;
+  --sea: #1a4d63;
+  --sea-deep: #12394a;
+  --night: #0b2531;
+  --hero-bg: #12394a;
+  --brass: #c4a66a;
+  --brass-hi: #c9ae74;
+  --accent-text: #c9ae74;
+  --mist: #8fbfd0;
+  --ok: #3fb584;
+  --sold: #5f7f8c;
+  --sea-text: #8fbfd0;
   /* plans and drawings keep a light paper backdrop so their dark linework stays legible */
   --paper: #ece6db;
   --ok-bg: rgba(82, 196, 147, .14);
@@ -409,7 +414,7 @@ p { margin: 0; }
 @media (max-width: 600px) { .agrid { grid-template-columns: 1fr; } }
 
 /* ---------- 12. lead banner ---------- */
-.leadbar { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 1fr 1.25fr; gap: 32px; align-items: center; background: var(--sea); color: #fff; border-radius: 24px; padding: 36px 40px; }
+.leadbar { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 1fr 1.25fr; gap: 32px; align-items: center; background: var(--hero-bg); color: #fff; border-radius: 24px; padding: 36px 40px; }
 .leadbar::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .12; background-color: var(--brass-hi); -webkit-mask: url("/images/brand/roshan-pattern.png") 0 0 / 36px 68px repeat; mask: url("/images/brand/roshan-pattern.png") 0 0 / 36px 68px repeat; }
 .lead-copy { display: grid; gap: 6px; }
 .lead-copy h2 { font-size: clamp(24px, 3vw, 34px); }
@@ -520,7 +525,7 @@ a.soc:hover { background: var(--brass); border-color: var(--brass); color: var(-
 .ink { color: var(--ink) !important; }
 
 /* ---------- home hero (from the client's original page) ---------- */
-.hh { position: relative; isolation: isolate; background: var(--sea); color: #f3f1ee; padding-top: var(--nav-h); overflow: hidden; }
+.hh { position: relative; isolation: isolate; background: var(--hero-bg); color: #f3f1ee; padding-top: var(--nav-h); overflow: hidden; }
 .hh-pat {
   position: absolute; inset: 0; z-index: -1; will-change: transform; opacity: .12; background-color: var(--stone);
   -webkit-mask-image: url(/images/brand/roshan-pattern.png), linear-gradient(to left, #000 20%, transparent 85%);
@@ -656,7 +661,7 @@ a.soc:hover { background: var(--brass); border-color: var(--brass); color: var(-
 .split-txt h2 { font-size: clamp(28px, 4vw, 42px); }
 .split-txt p { color: var(--muted); font-size: 17px; }
 .split-art { min-width: 0; border-radius: 22px; overflow: hidden; }
-.split-brand { background: var(--sea); display: grid; place-items: center; padding: 56px; min-height: 340px; position: relative; isolation: isolate; }
+.split-brand { background: var(--hero-bg); display: grid; place-items: center; padding: 56px; min-height: 340px; position: relative; isolation: isolate; }
 .split-brand::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .1; background: url(/images/brand/roshan-pattern.png) 0 0 / 46px 87px; }
 .split-brand .lockup { width: min(320px, 80%); }
 .split-photo { aspect-ratio: 1 / .98; background: var(--stone) center 45% / 128% auto no-repeat; box-shadow: var(--shadow); }
@@ -673,7 +678,7 @@ a.soc:hover { background: var(--brass); border-color: var(--brass); color: var(-
 @media (max-width: 1000px) { .fgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .fgrid { grid-template-columns: 1fr; } }
 
-.guar { background: var(--sea); color: #fff; position: relative; isolation: isolate; }
+.guar { background: var(--hero-bg); color: #fff; position: relative; isolation: isolate; }
 .guar::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .07; background: url(/images/brand/roshan-pattern.png) 0 0 / 46px 87px; }
 .guar .head p { color: var(--mist); }
 .ggrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
@@ -936,6 +941,8 @@ a.soc:hover { background: var(--brass); border-color: var(--brass); color: var(-
 .hs-track i { position: absolute; inset: 0; background: var(--brass-hi); transform: scaleX(0); transform-origin: left center; animation: hs-fill var(--slide-ms, 6000ms) linear forwards; }
 [dir="rtl"] .hs-track i { transform-origin: right center; }
 .hero.is-paused .hs-track i { animation-play-state: paused; }
+/* Vertical scrolling stays native; horizontal swipes are read by the slider. */
+.hero { touch-action: pan-y; }
 /* Reduced motion: no auto-advance, the active segment simply shows full. */
 .hero.is-still .hs-track i { animation: none; transform: none; }
 @keyframes hs-fill { to { transform: scaleX(1); } }
@@ -1073,7 +1080,13 @@ a.soc:hover { background: var(--brass); border-color: var(--brass); color: var(-
   .steps.msl-track::before { display: none; }
   /* Steps and feature groups get a card so each slide reads as one panel. */
   /* Steps sit straight on the section background; feature groups keep a card so each slide reads as one panel. */
-  .steps.msl-track > .step { padding: 8px 18px 4px; }
+  .steps.msl-track > .step { padding: 4px 22px 2px; gap: 10px; }
+  /* Phones: the icon stands on its own in brass, no circle behind it; title and text get a clear hierarchy. */
+  .steps.msl-track .step-ic { width: auto; height: auto; background: none; border: 0; box-shadow: none; border-radius: 0; color: var(--accent-text); }
+  .steps.msl-track .step-ic svg { width: 34px; height: 34px; }
+  .steps.msl-track .step-t { margin-top: 2px; font-size: 21px; gap: 12px; }
+  .steps.msl-track .step-n { font-size: 17px; }
+  .steps.msl-track .step p { font-size: 15.5px; line-height: 1.8; max-width: 30ch; }
   .fgrid.msl-track > .fgroup { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px 18px; }
   .fgrid.msl-track > .fgroup { align-content: start; }
   .msl-ctrl { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 18px; }
@@ -1093,3 +1106,29 @@ a.soc:hover { background: var(--brass); border-color: var(--brass); color: var(-
 .np-inline .np-panel, .np-inline .np-panel.np-wa { position: absolute; top: calc(100% + 12px); inset-inline: 0 auto; width: min(290px, calc(100vw - 40px)); }
 .np-inline .np-panel::before { display: block; inset-inline: 24px auto; }
 .np-inline .np-panel { scroll-margin: 16px; }
+
+/* ---------- Dark mode: reference palette details and pattern backgrounds (light mode is untouched) ---------- */
+/* Cards inside an alternate (surface) section step up to surface-2, as panels do in the reference. */
+[data-theme="dark"] .sec-alt { --card: #17394a; }
+/* Form fields sit on the page tone, like the reference's inputs. */
+[data-theme="dark"] .field input, [data-theme="dark"] .field select, [data-theme="dark"] .field textarea, [data-theme="dark"] .df-input { background: var(--bg); border-color: var(--line); }
+/* Booking panel: the reference's roshan motif over the dark photo, fading toward the reading end. */
+[data-theme="dark"] .c-info { position: relative; isolation: isolate; }
+[data-theme="dark"] .c-info::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .12; background-color: #e5e1dd;
+  -webkit-mask-image: url(/images/brand/roshan-pattern.png), linear-gradient(to left, #000 20%, transparent 85%);
+  mask-image: url(/images/brand/roshan-pattern.png), linear-gradient(to left, #000 20%, transparent 85%);
+  -webkit-mask-size: 46px 87px, 100% 100%; mask-size: 46px 87px, 100% 100%;
+  -webkit-mask-repeat: repeat, no-repeat; mask-repeat: repeat, no-repeat;
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+[data-theme="dark"][dir="ltr"] .c-info::before, [dir="ltr"] [data-theme="dark"] .c-info::before {
+  -webkit-mask-image: url(/images/brand/roshan-pattern.png), linear-gradient(to right, #000 20%, transparent 85%);
+  mask-image: url(/images/brand/roshan-pattern.png), linear-gradient(to right, #000 20%, transparent 85%);
+}
+/* Footer: the reference's gold pattern band along its top edge. */
+[data-theme="dark"] .foot { padding-top: 112px; }
+[data-theme="dark"] .foot::after {
+  content: ""; position: absolute; inset: 0 0 auto; height: 64px; pointer-events: none; background-color: var(--brass); opacity: .45;
+  -webkit-mask: url(/images/brand/roshan-pattern.png) 0 0 / 42px 78px repeat; mask: url(/images/brand/roshan-pattern.png) 0 0 / 42px 78px repeat;
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from "react";
 import { useReducedMotion } from "@/lib/motion";
 import { useLang } from "./LangContext";
 import { Icon } from "./Icons";
@@ -32,6 +32,8 @@ export default function HomeSlider() {
   const [hover, setHover] = useState(false); // mouse over the slide controls
   const [focused, setFocused] = useState(false); // keyboard focus on a slide control
   const [offscreen, setOffscreen] = useState(false); // hero scrolled out of view
+  const [held, setHeld] = useState(false); // a finger (or pen) resting on the hero
+  const touch = useRef<{ x: number; y: number } | null>(null);
   const hero = useRef<HTMLElement>(null);
 
   // Don't flip slides nobody can see.
@@ -50,7 +52,33 @@ export default function HomeSlider() {
   const pad = (n: number) => String(n).padStart(2, "0");
   const next = () => setI((x) => (x + 1) % SLIDES.length);
   const prev = () => setI((x) => (x - 1 + SLIDES.length) % SLIDES.length);
-  const paused = hover || focused || offscreen;
+  const paused = hover || focused || offscreen || held;
+
+  // Touch: holding pauses, releasing resumes; a horizontal swipe changes slide. In RTL the next slide
+  // comes in from the left, so a swipe to the right goes forward.
+  const SWIPE = 45;
+  const onTouchStart = (e: TouchEvent) => {
+    const p = e.touches[0];
+    touch.current = { x: p.clientX, y: p.clientY };
+    setHeld(true);
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    setHeld(false);
+    const start = touch.current;
+    touch.current = null;
+    const p = e.changedTouches[0];
+    if (!start || !p) return;
+    const dx = p.clientX - start.x;
+    const dy = p.clientY - start.y;
+    if (Math.abs(dx) < SWIPE || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const forward = lang === "ar" ? dx > 0 : dx < 0;
+    if (forward) next();
+    else prev();
+  };
+  const release = () => {
+    touch.current = null;
+    setHeld(false);
+  };
   const link = (to: string) => href(to);
 
   return (
@@ -59,6 +87,12 @@ export default function HomeSlider() {
       className={"hero" + (paused ? " is-paused" : "") + (still ? " is-still" : "")}
       style={{ "--slide-ms": `${DURATION}ms` } as CSSProperties}
       aria-roledescription="carousel"
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+      onTouchCancel={release}
+      onPointerDown={(e) => e.pointerType === "pen" && setHeld(true)}
+      onPointerUp={(e) => e.pointerType === "pen" && setHeld(false)}
+      onPointerCancel={(e) => e.pointerType === "pen" && setHeld(false)}
     >
       <div className="hero-par" data-parallax="0.3" aria-hidden="true">
         {SLIDES.map((sl, k) => (

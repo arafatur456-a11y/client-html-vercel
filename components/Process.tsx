@@ -4,7 +4,7 @@ import { useLang } from "./LangContext";
 import { Icon, type IconName } from "./Icons";
 import MobileSlider from "./MobileSlider";
 
-const ICONS: IconName[] = ["search", "calendar", "doc", "key"];
+const ICONS: IconName[] = ["plan", "calCheck", "contract", "handover"];
 
 export default function Process() {
   const { t } = useLang();
@@ -19,7 +19,7 @@ export default function Process() {
         <MobileSlider as="ol" className="steps" label={t.process.title} autoplay>
           {t.process.steps.map((s, k) => (
             <li className="step" key={s.t}>
-              <span className="step-ic"><Icon name={ICONS[k]} size={24} /></span>
+              <span className="step-ic"><Icon name={ICONS[k]} size={26} weight={1.5} /></span>
               {/* "01 | title": a flex row, so the number leads in reading order (right in Arabic, left in English). */}
               <b className="step-t">
                 <span className="step-n">{String(k + 1).padStart(2, "0")}</span>
