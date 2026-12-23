@@ -2,6 +2,7 @@ import ProjectsHero from "@/components/ProjectsHero";
 import ProjectsList from "@/components/ProjectsList";
 import LeadBanner from "@/components/LeadBanner";
 import ProjectDetails from "@/components/ProjectDetails";
+import About from "@/components/About";
 import { IMG } from "@/lib/data";
 import { langOf, type PageProps } from "@/lib/page";
 import { pageMeta } from "@/lib/seo";
@@ -17,6 +18,7 @@ export default async function ProjectsPage({ params }: PageProps) {
   return (
     <>
       <ProjectsHero />
+      <About />
       <ProjectDetails lang={lang} />
       <section className="sec">
         <div className="wrap">
