@@ -7,7 +7,7 @@ import { useLang } from "./LangContext";
 import { Icon, SocialSvg } from "./Icons";
 import ThemeToggle from "./ThemeToggle";
 import NavContact from "./NavContact";
-import { BRAND, IMG, SITE, tx } from "@/lib/data";
+import { BRAND, IMG, INTEREST_PATH, SITE, tx } from "@/lib/data";
 
 export default function Navbar() {
   const { lang, t, href } = useLang();
@@ -29,7 +29,6 @@ export default function Navbar() {
     ["/", t.nav.home],
     ["/about", t.nav.about],
     ["/projects", t.nav.projects],
-    ["/units", t.nav.units],
     ["/blog", t.nav.blog],
     ["/contact", t.nav.contact],
   ];
@@ -58,6 +57,11 @@ export default function Navbar() {
               {label}
             </Link>
           ))}
+          {/* Small screens hide the header button, so the menu carries it. */}
+          <Link className="btn btn-brass nav-menu-cta" href={href(INTEREST_PATH)} onClick={go(href(INTEREST_PATH))}>
+            <Icon name="calendar" size={16} />
+            {t.bookCta}
+          </Link>
         </nav>
         <div className="nav-tools">
           <NavContact onOpen={() => setOpen(false)} />
@@ -80,7 +84,7 @@ export default function Navbar() {
           >
             {t.other}
           </a>
-          <Link className="btn btn-brass btn-sm nav-cta" href={href("/contact")} onClick={go(href("/contact"))}>
+          <Link className="btn btn-brass btn-sm nav-cta" href={href(INTEREST_PATH)} onClick={go(href(INTEREST_PATH))}>
             <Icon name="calendar" size={16} />
             {t.bookCta}
           </Link>

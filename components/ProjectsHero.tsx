@@ -70,7 +70,7 @@ export default function ProjectsHero() {
             </dl>
             <p className="hh-card-txt">{h.overview}</p>
             <div className="hh-card-cta">
-              <Link className="link link-light" href={href("/units")}>
+              <Link className="link link-light" href={href(`/projects/${p.slug}?view=units#list`)}>
                 <Icon name="units" size={16} /> {h.units}
               </Link>
               <a className="link link-light" href={p.mapUrl} target="_blank" rel="noopener">

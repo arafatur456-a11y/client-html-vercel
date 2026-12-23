@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
       // "Models" was renamed "Projects".
       { source: "/:lang(ar|en)/models", destination: "/:lang/projects", permanent: true },
       { source: "/:lang(ar|en)/models/:path+", destination: "/:lang/projects/shatt/:path+", permanent: true },
+      // The standalone units page was folded into the Units tab of the Shatt page.
+      { source: "/:lang(ar|en)/units", destination: "/:lang/projects/shatt?view=units#list", permanent: true },
     ];
   },
   async headers() {

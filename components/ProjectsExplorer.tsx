@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo } from "react";
 import { AREA_BANDS, KINDS, useLang, type AreaBand } from "./LangContext";
@@ -55,7 +54,7 @@ function matches(f: Filters, m: (typeof MODELS)[number]) {
 }
 
 function Explorer({ f }: { f: Filters }) {
-  const { t, lang, href } = useLang();
+  const { t, lang } = useLang();
   const p = t.pages;
   const set = (patch: Partial<Filters>) => write({ ...f, ...patch });
   const list = useMemo(() => MODELS.filter((m) => matches(f, m)), [f]);
@@ -109,9 +108,21 @@ function Explorer({ f }: { f: Filters }) {
         </div>
         <div className="ex-meta">
           <span aria-live="polite">{p.results(list.length)}</span>
-          <Link className="link" href={href("/units")}>
-            <Icon name="units" size={16} /> {p.allUnits}
-          </Link>
+          {f.view !== "units" && (
+            <a
+              className="link"
+              href="?view=units#list"
+              onClick={(e) => {
+                // Stay on this page: switch to the Units tab (URL ?view=units) and bring the board into view.
+                e.preventDefault();
+                write({ ...f, status: "all", view: "units" });
+                const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                requestAnimationFrame(() => document.getElementById("list")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }));
+              }}
+            >
+              <Icon name="units" size={16} /> {p.allUnits}
+            </a>
+          )}
         </div>
       </div>
 

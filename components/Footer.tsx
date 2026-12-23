@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useLang } from "./LangContext";
 import { Icon, SocialSvg } from "./Icons";
 import { SOCIAL } from "./social";
-import { BRAND, SITE, fmtPhone, tx } from "@/lib/data";
+import { BRAND, INTEREST_PATH, SITE, fmtPhone, tx } from "@/lib/data";
 import BrandLockup from "./BrandLockup";
 
 
@@ -12,13 +12,12 @@ export default function Footer() {
   const { t, lang, href } = useLang();
   const quick: [string, string][] = [
     [href("/about"), t.nav.about],
-    [href("/units"), t.nav.units],
     [href("/blog"), t.nav.blog],
     [href("/contact"), t.nav.contact],
   ];
   const services: [string, string, boolean][] = [
     [href("/contact?tab=0") + "#book", t.footer.serviceLinks[0], false],
-    [href("/contact?tab=1") + "#book", t.footer.serviceLinks[1], false],
+    [href(INTEREST_PATH), t.footer.serviceLinks[1], false],
     [href("/") + "#faq", t.footer.serviceLinks[2], false],
     [SITE.tourUrl || href("/contact"), t.footer.serviceLinks[3], !!SITE.tourUrl],
   ];

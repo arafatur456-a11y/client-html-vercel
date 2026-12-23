@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "@/lib/motion";
 import { useLang } from "./LangContext";
 import { Icon } from "./Icons";
-import { GUARANTEES, FEATURES, IMG, MAX_AREA, MIN_AREA, MODELS, SHATT, TOTAL_UNITS, countBy, money, range, type Lang } from "@/lib/data";
+import { GUARANTEES, FEATURES, IMG, MAX_AREA, MIN_AREA, MODELS, SHATT, TOTAL_UNITS, countBy, INTEREST_PATH, money, range, type Lang } from "@/lib/data";
 
 /** How long each slide stays up; the active progress segment fills over this time. */
 const DURATION = 6000;
@@ -19,10 +19,10 @@ const longest = Math.max(...GUARANTEES.map((g) => +g.years));
 
 /** Slide images, metrics and links; all text comes from `t.hero.items` in lib/i18n.ts. */
 const SLIDES: { img: string; pos: string; metrics: (lang: Lang) => string[]; cta: string; cta2: string }[] = [
-  { img: IMG.front, pos: "center 40%", metrics: (l) => [String(TOTAL_UNITS), String(countBy("available")), range(MIN_AREA, MAX_AREA, l)], cta: `/projects/${SHATT.slug}`, cta2: "/contact" },
-  { img: IMG.angle, pos: "center 55%", metrics: (l) => [String(apts.length), areas(apts, l), money(from(apts), l)], cta: "/units", cta2: "/contact?model=A" },
+  { img: IMG.front, pos: "center 40%", metrics: (l) => [String(TOTAL_UNITS), String(countBy("available")), range(MIN_AREA, MAX_AREA, l)], cta: `/projects/${SHATT.slug}`, cta2: INTEREST_PATH },
+  { img: IMG.angle, pos: "center 55%", metrics: (l) => [String(apts.length), areas(apts, l), money(from(apts), l)], cta: `/projects/${SHATT.slug}#list`, cta2: "/contact?model=A" },
   { img: IMG.living, pos: "center 60%", metrics: (l) => [String(roofs.length), areas(roofs, l), money(from(roofs), l)], cta: `/projects/${SHATT.slug}?type=roof#list`, cta2: "/contact?model=R1" },
-  { img: IMG.kitchen, pos: "center 50%", metrics: () => [String(featureCount), String(longest), "10"], cta: "/projects/shatt#features", cta2: "/contact" },
+  { img: IMG.kitchen, pos: "center 50%", metrics: () => [String(featureCount), String(longest), "10"], cta: "/projects/shatt#features", cta2: INTEREST_PATH },
 ];
 
 /** Auto-playing slider at the top of the Home page. */

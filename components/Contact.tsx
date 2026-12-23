@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useLang } from "./LangContext";
 import { Icon, WhatsAppSvg } from "./Icons";
 import DateField, { formatDate } from "./DateField";
@@ -23,7 +23,9 @@ function readInit(sp: URLSearchParams | null): Init {
 }
 
 function FromUrl({ id }: { id: string }) {
-  return <ContactCard id={id} init={readInit(useSearchParams())} />;
+  const init = readInit(useSearchParams());
+  // Keyed by the hand-off, so a link to ?tab=1 (e.g. the header CTA) switches the tab even when already on this page.
+  return <ContactCard key={`${init.tab ?? 0}-${init.model ?? ""}-${init.unit ?? ""}`} id={id} init={init} />;
 }
 
 /** Contact & booking card. Accepts ?model=A&unit=204&tab=1 so other pages can hand off a selection. */
@@ -47,6 +49,20 @@ function ContactCard({ id, init }: { id: string; init: Init }) {
   const [ok, setOk] = useState(true);
   const [errs, setErrs] = useState<{ name?: string; phone?: string; consent?: string }>({});
   const [url, setUrl] = useState<string | null>(null);
+
+  // A link to this same page with ?tab=N (header, footer…) changes nothing in the URL when it is already
+  // the current one, so pick the tab straight from the clicked link.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a) return;
+      const u = new URL(a.href, window.location.href);
+      const n = Number(u.searchParams.get("tab"));
+      if (u.pathname === window.location.pathname && u.searchParams.has("tab") && [0, 1].includes(n)) setTab(n);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -114,7 +130,7 @@ function ContactCard({ id, init }: { id: string; init: Init }) {
                 <input id="cPhone" type="tel" inputMode="tel" dir="ltr" autoComplete="tel" placeholder={t.contact.mobilePh} value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={!!errs.phone} />
                 <span className="err" aria-live="polite">{errs.phone}</span>
               </div>
-              <div className="field">
+              <div className={tab === 0 ? "field" : "field wide"}>
                 <label htmlFor="cModel">{t.contact.project}</label>
                 <select id="cModel" value={model} onChange={(e) => {
                   // A hand-picked layout replaces any unit chosen on the board.
@@ -133,10 +149,13 @@ function ContactCard({ id, init }: { id: string; init: Init }) {
                   </optgroup>
                 </select>
               </div>
-              <div className="field">
-                <label htmlFor="cDate">{t.contact.date}</label>
-                <DateField id="cDate" value={date} onChange={setDate} lang={lang} disabled={tab !== 0} />
-              </div>
+              {/* Preferred date only applies to a visit; the "Register interest" tab has no date field. */}
+              {tab === 0 && (
+                <div className="field">
+                  <label htmlFor="cDate">{t.contact.date}</label>
+                  <DateField id="cDate" value={date} onChange={setDate} lang={lang} />
+                </div>
+              )}
               <div className="field wide">
                 <label htmlFor="cMsg">{t.contact.msgLabel}</label>
                 <textarea id="cMsg" rows={3} placeholder={t.contact.msgPh} value={msg} onChange={(e) => setMsg(e.target.value)} />

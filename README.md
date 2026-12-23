@@ -29,7 +29,7 @@ statically generated (48 HTML files). `/` redirects to `/ar`.
 | `/projects` | The client's original hero (logo, headline, CTAs, facts) with a Shatt card: status, address, key figures, overview. Below it, the **project cards**: search, status tabs (All plus only the statuses the projects have, today Under development), unit-type filter, Cards / Map views |
 | `/projects/shatt` | The Shatt project: summary strip, the Shatt story, all features and the guarantees, the **layouts explorer** (search, status tabs, unit-type and area filters, Cards / Units views; Units shows the floor plans under the board), location with directions and nearby-landmark links |
 | `/projects/shatt/[layout]` | One layout (`model-a` … `model-g`, `roof-1` … `roof-4`): floor plan, price, specs, rooms, its units, booking and WhatsApp buttons, similar layouts |
-| `/units` | Floor-by-floor status of all 32 units with an All / Available / Pending / Reserved / Sold filter, plus the typical-floor and annex plans |
+| `/units` | Removed: redirects to the Units tab, `/projects/shatt?view=units#list` (floor-by-floor status with filters and the floor plans) |
 | `/blog`, `/blog/[slug]` | Article list and full articles |
 | `/contact` | Booking form (Book a visit / Request a quote), company office and project site (each with directions), FAQ |
 | `/terms` | Terms & Conditions and the Reservation, Cancellation & Refund Policy (the client's text, `lib/legal.ts`) |
