@@ -24,7 +24,6 @@ export default function NavContact({ onOpen }: { onOpen?: () => void }) {
   const callBtn = useRef<HTMLButtonElement>(null);
   const waBtn = useRef<HTMLButtonElement>(null);
   const id = useId();
-  const c = t.contactPop;
 
   useEffect(() => {
     if (!open) return;
@@ -80,29 +79,37 @@ export default function NavContact({ onOpen }: { onOpen?: () => void }) {
         <WhatsAppSvg size={18} />
       </button>
 
-      {open && (
-        <div className={"np-panel np-" + open} id={id + open} role="dialog" aria-label={open === "call" ? c.callTitle : c.waTitle}>
-          <div className="np-head">
-            {open === "call" ? <Icon name="phone" size={16} /> : <WhatsAppSvg size={16} />}
-            <b>{open === "call" ? c.callTitle : c.waTitle}</b>
-          </div>
-          <ul>
-            {NUMBERS.map((n) => (
-              <li key={n}>
-                <a
-                  className="np-item"
-                  href={open === "call" ? "tel:+" + n : "https://wa.me/" + n}
-                  {...(open === "wa" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  onClick={() => setPop(null)}
-                >
-                  {open === "call" ? <Icon name="phone" size={16} /> : <WhatsAppSvg size={16} />}
-                  <bdi dir="ltr">{fmtPhone(n)}</bdi>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {open && <NumbersPanel kind={open} id={id + open} onPick={() => setPop(null)} />}
+    </div>
+  );
+}
+
+/** The two-number list shown by the header buttons and by WaPicker (e.g. the FAQ's WhatsApp button). */
+export function NumbersPanel({ kind, id, className = "", onPick }: { kind: Kind; id: string; className?: string; onPick: () => void }) {
+  const { t } = useLang();
+  const c = t.contactPop;
+  const ic = kind === "call" ? <Icon name="phone" size={16} /> : <WhatsAppSvg size={16} />;
+  return (
+    <div className={"np-panel np-" + kind + (className ? " " + className : "")} id={id} role="dialog" aria-label={kind === "call" ? c.callTitle : c.waTitle}>
+      <div className="np-head">
+        {ic}
+        <b>{kind === "call" ? c.callTitle : c.waTitle}</b>
+      </div>
+      <ul>
+        {NUMBERS.map((n) => (
+          <li key={n}>
+            <a
+              className="np-item"
+              href={kind === "call" ? "tel:+" + n : "https://wa.me/" + n}
+              {...(kind === "wa" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              onClick={onPick}
+            >
+              {ic}
+              <bdi dir="ltr">{fmtPhone(n)}</bdi>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
