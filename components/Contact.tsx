@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { useLang } from "./LangContext";
 import { Icon, WhatsAppSvg } from "./Icons";
+import DateField, { formatDate } from "./DateField";
 import { IMG, MODELS, SITE, UNITS, fmtPhone, modelByKey, tx, unitLabel, waUrl, type ModelKey, sqm } from "@/lib/data";
 import { normalizeSaudiMobile } from "@/lib/phone";
 
@@ -61,7 +62,7 @@ function ContactCard({ id, init }: { id: string; init: Init }) {
     const m = modelByKey(model);
     const what = tx(m.name, lang);
     const unitStr = unit && unitLabel(unit, lang) !== what ? unitLabel(unit, lang) : "";
-    setUrl(waUrl(t.booking(name.trim(), what, unitStr, tab === 0 ? date : "", msg.trim(), p, t.contact.tabs[tab])));
+    setUrl(waUrl(t.booking(name.trim(), what, unitStr, tab === 0 && date ? formatDate(date, lang) : "", msg.trim(), p, t.contact.tabs[tab])));
   };
 
   const info = [
@@ -134,22 +135,7 @@ function ContactCard({ id, init }: { id: string; init: Init }) {
               </div>
               <div className="field">
                 <label htmlFor="cDate">{t.contact.date}</label>
-                <input
-                  id="cDate"
-                  type="date"
-                  className={date ? undefined : "is-empty"}
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  onClick={(e) => {
-                    // Open the native calendar on any click, not only on the small icon.
-                    try {
-                      e.currentTarget.showPicker?.();
-                    } catch {
-                      /* showPicker is unavailable or blocked: the browser's own control still works */
-                    }
-                  }}
-                  disabled={tab !== 0}
-                />
+                <DateField id="cDate" value={date} onChange={setDate} lang={lang} disabled={tab !== 0} />
               </div>
               <div className="field wide">
                 <label htmlFor="cMsg">{t.contact.msgLabel}</label>
