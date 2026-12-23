@@ -15,12 +15,12 @@ import { prefersReducedMotion } from "@/lib/motion";
 /** Blocks that fade in on their own. */
 const SINGLE = [
   ".sec .head", ".about-txt", ".collage", ".split-txt", ".split-art", ".mapwrap", ".board", ".ccard", ".leadbar",
-  ".faq", ".detail-plan", ".detail-card", ".hq-map", ".hq-txt", ".post-wrap > *", ".empty", ".ttrack",
+  ".faq", ".detail-plan", ".detail-card", ".hq-txt", ".post-wrap > *", ".empty", ".ttrack",
   ".partners", ".center-cta", ".explorer > .ex-bar", ".explorer > .ex-sub",
 ].join(",");
 /** Grids whose children fade in one after another. */
 const GROUPS = [".pgrid", ".agrid", ".vgrid", ".fgrid", ".ggrid", ".steps", ".stats", ".gallery", ".plans2", ".sumgrid", ".hh-facts"].join(",");
-const TILT = ".pcard, .acard, .vcard, .ggrid > li, .hq-map, .gal-item";
+const TILT = ".pcard, .acard, .vcard, .ggrid > li, .gal-item";
 
 /** On the very first load, blocks already on screen stay as the server rendered them (no flash). */
 let firstLoad = true;

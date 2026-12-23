@@ -8,6 +8,12 @@ import DateField, { formatDate } from "./DateField";
 import { IMG, MODELS, SITE, UNITS, fmtPhone, modelByKey, tx, unitLabel, waUrl, type ModelKey, sqm } from "@/lib/data";
 import { normalizeSaudiMobile } from "@/lib/phone";
 
+/**
+ * "نموذج A · 131 م²": each part sits in its own first-strong isolate (U+2068 … U+2069), so the Latin
+ * letter and the number can't merge into one left-to-right run and flip the order inside an RTL <select>.
+ */
+const optLabel = (name: string, area: string) => `\u2068${name}\u2069 · \u2068${area}\u2069`;
+
 type Init = { model?: ModelKey; unit?: number; tab?: number };
 
 function readInit(sp: URLSearchParams | null): Init {
@@ -139,12 +145,12 @@ function ContactCard({ id, init }: { id: string; init: Init }) {
                 }}>
                   <optgroup label={t.contact.apartments}>
                     {MODELS.filter((m) => m.kind !== "roof").map((m) => (
-                      <option key={m.key} value={m.key}>{tx(m.name, lang)} · {sqm(m.area, lang)}</option>
+                      <option key={m.key} value={m.key}>{optLabel(tx(m.name, lang), sqm(m.area, lang))}</option>
                     ))}
                   </optgroup>
                   <optgroup label={t.contact.roofs}>
                     {MODELS.filter((m) => m.kind === "roof").map((m) => (
-                      <option key={m.key} value={m.key}>{tx(m.name, lang)} · {sqm(m.area, lang)}</option>
+                      <option key={m.key} value={m.key}>{optLabel(tx(m.name, lang), sqm(m.area, lang))}</option>
                     ))}
                   </optgroup>
                 </select>

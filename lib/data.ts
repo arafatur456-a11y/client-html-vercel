@@ -36,6 +36,8 @@ export const SITE = {
       en: "Jeddah, King Abdullah bin Abdulaziz Road, Al-Zaqzouq Business Tower, 6th Floor, Office 602",
     },
     mapUrl: "https://maps.app.goo.gl/kyhp2Ni9JrcUDBb16?g_st=iw",
+    /** Office pin on the contact-page map: add the verified [lat, lng] here and the pin appears. */
+    coords: null as [number, number] | null,
   },
   /** موقع مشروع شط */
   site: {
@@ -62,9 +64,6 @@ export const SITE = {
     tiktok: "https://www.tiktok.com/@wasm_estate",
   } as Record<SocialKey, string>,
 
-  /** رابط الجولة الافتراضية 360° */
-  tourUrl:
-    "https://krpano.com/releases/1.24/viewer/krpano.html?xml=examples/depthmap/gravina-apartment-tour/main.xml",
   /** true only while the statuses below are sample data */
   sampleStatus: false,
   /**
@@ -101,7 +100,6 @@ export const IMG = {
   living: "/videos/project-vertical-poster.jpg",
   floor: "/images/plans/typical-floor.jpg",
   roofs: "/images/plans/roofs-overview.jpg",
-  map: "/images/location-map.jpg",
   logo: "/images/brand/wasm-logo-footer.png",
   /** Same logo without its English line (the file misspells it); use through components/BrandLockup. */
   logoMark: "/images/brand/wasm-logo-mark.png",

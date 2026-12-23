@@ -19,7 +19,6 @@ export default function Footer() {
     [href("/contact?tab=0") + "#book", t.footer.serviceLinks[0], false],
     [href(INTEREST_PATH), t.footer.serviceLinks[1], false],
     [href("/") + "#faq", t.footer.serviceLinks[2], false],
-    [SITE.tourUrl || href("/contact"), t.footer.serviceLinks[3], !!SITE.tourUrl],
   ];
 
   return (

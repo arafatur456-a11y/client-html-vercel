@@ -697,9 +697,6 @@ a.soc:hover { background: var(--brass); border-color: var(--brass); color: var(-
 
 /* ---------- contact page HQ ---------- */
 .hq { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
-.hq-map { display: block; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); }
-.hq-map img { width: 100%; height: auto; transition: transform .5s; }
-.hq-map:hover img { transform: scale(1.03); }
 .hq-txt { display: grid; gap: 16px; justify-items: start; }
 .hq-txt h2 { font-size: clamp(26px, 3.5vw, 38px); }
 .hq-txt ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; color: var(--muted); }
@@ -789,7 +786,7 @@ a.soc:hover { background: var(--brass); border-color: var(--brass); color: var(-
 }
 .rv-on .rv.rv-in { opacity: 1; transform: none; }
 .is-tilt { transition: transform .15s ease-out, box-shadow .2s !important; will-change: transform; box-shadow: var(--shadow-lg); }
-.hq-map.is-tilt img, .gal-item.is-tilt { transform-style: preserve-3d; }
+.gal-item.is-tilt { transform-style: preserve-3d; }
 
 @media (prefers-reduced-motion: reduce) {
   .rv-on .rv { opacity: 1; transform: none; }
@@ -889,7 +886,9 @@ a.soc:hover { background: var(--brass); border-color: var(--brass); color: var(-
 /* ---------- contact page: office + project site ---------- */
 .hq { grid-template-columns: 1fr 1fr; align-items: start; }
 @media (max-width: 860px) { .hq { grid-template-columns: 1fr; } }
-.hq-site .hq-map { width: 100%; }
+/* Contact-page interactive map (SiteMap): takes the place of the old static map image. */
+.site-map { min-height: 0; width: 100%; aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 22px; }
+@media (max-width: 560px) { .site-map { aspect-ratio: 4 / 3; } }
 .hq-txt li { align-items: flex-start; }
 .hq-txt li svg { margin-top: 5px; }
 
