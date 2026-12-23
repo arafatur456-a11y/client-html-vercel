@@ -372,7 +372,10 @@ p { margin: 0; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; position: relative; }
 .steps::before { content: ""; position: absolute; inset-inline: 12.5%; top: 34px; border-top: 2px dashed var(--line); z-index: 0; }
 .step { position: relative; display: grid; justify-items: center; align-content: start; text-align: center; gap: 8px; padding: 0 8px; }
-.step-ic { width: 68px; height: 68px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); color: var(--sea-text); display: grid; place-items: center; box-shadow: var(--shadow); position: relative; z-index: 1; }
+/* Icons sit straight on the section: no circle, border or shadow. The box keeps the section colour so the
+   dashed line between steps stops cleanly either side of each icon instead of running through it. */
+.step-ic { width: 68px; height: 68px; background: var(--bg-alt); color: var(--accent-text); display: grid; place-items: center; position: relative; z-index: 1; }
+.step-ic svg { width: 30px; height: 30px; }
 .step-t { display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; font: 600 19px/1.4 var(--font-display); }
 .step-n { color: var(--accent-text); font-variant-numeric: tabular-nums; }
 .step-sep { width: 1.5px; height: 1.1em; background: var(--gold-line); flex: none; }
@@ -1086,7 +1089,7 @@ a.soc:hover { background: var(--brass); border-color: var(--brass); color: var(-
   /* Steps sit straight on the section background; feature groups keep a card so each slide reads as one panel. */
   .steps.msl-track > .step { padding: 4px 22px 2px; gap: 10px; }
   /* Phones: the icon stands on its own in brass, no circle behind it; title and text get a clear hierarchy. */
-  .steps.msl-track .step-ic { width: auto; height: auto; background: none; border: 0; box-shadow: none; border-radius: 0; color: var(--accent-text); }
+  .steps.msl-track .step-ic { width: auto; height: auto; background: none; }
   .steps.msl-track .step-ic svg { width: 34px; height: 34px; }
   .steps.msl-track .step-t { margin-top: 2px; font-size: 21px; gap: 12px; }
   .steps.msl-track .step-n { font-size: 17px; }
