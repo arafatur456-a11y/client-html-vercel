@@ -39,6 +39,8 @@
   --sea-bg: #e8f0f3;
   /* dark feature blocks (guarantees, lead banner, brand panel, home hero copy) */
   --hero-bg: var(--sea);
+  /* gold rules (eyebrow lines, step dividers, headings) — a touch deeper than --brass so they hold 3:1 on stone */
+  --gold-line: #8f7440;
   color-scheme: light;
 }
 
@@ -57,6 +59,7 @@
   --sea-deep: #12394a;
   --night: #0b2531;
   --hero-bg: #12394a;
+  --gold-line: #c4a66a;
   --brass: #c4a66a;
   --brass-hi: #c9ae74;
   --accent-text: #c9ae74;
@@ -104,8 +107,9 @@ p { margin: 0; }
 
 /* ---------- type helpers ---------- */
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--accent-text); letter-spacing: .02em; }
-.eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--brass); border-radius: 2px; }
+.eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--gold-line); border-radius: 2px; }
 .eyebrow-light { color: var(--brass-hi); }
+.eyebrow-light::before { background: var(--brass-hi); }
 .head { display: grid; gap: 12px; margin-bottom: 44px; }
 .head h2 { font-size: clamp(28px, 4vw, 44px); }
 .head p { color: var(--muted); max-width: 44em; font-size: 17px; }
@@ -371,7 +375,7 @@ p { margin: 0; }
 .step-ic { width: 68px; height: 68px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); color: var(--sea-text); display: grid; place-items: center; box-shadow: var(--shadow); position: relative; z-index: 1; }
 .step-t { display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; font: 600 19px/1.4 var(--font-display); }
 .step-n { color: var(--accent-text); font-variant-numeric: tabular-nums; }
-.step-sep { width: 1.5px; height: 1.1em; background: var(--brass); opacity: .6; flex: none; }
+.step-sep { width: 1.5px; height: 1.1em; background: var(--gold-line); flex: none; }
 .step p { color: var(--muted); font-size: 14.5px; max-width: 22em; }
 @media (max-width: 860px) { .steps { grid-template-columns: 1fr 1fr; gap: 36px 16px; } .steps::before { display: none; } }
 @media (max-width: 560px) { .steps { grid-template-columns: 1fr; gap: 32px; } .step p { max-width: 26em; } }
@@ -669,7 +673,7 @@ a.soc:hover { background: var(--brass); border-color: var(--brass); color: var(-
 
 .fgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
 .fgroup { min-width: 0; display: grid; align-content: start; }
-.fgroup h3 { font-size: 21px; padding-bottom: 12px; border-bottom: 2px solid var(--brass); }
+.fgroup h3 { font-size: 21px; padding-bottom: 12px; border-bottom: 2px solid var(--gold-line); }
 .fitem { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line); min-width: 0; }
 .fitem > div { min-width: 0; }
 .fitem b { display: block; font-weight: 500; font-size: 16.5px; line-height: 1.5; }
@@ -1112,23 +1116,9 @@ a.soc:hover { background: var(--brass); border-color: var(--brass); color: var(-
 [data-theme="dark"] .sec-alt { --card: #17394a; }
 /* Form fields sit on the page tone, like the reference's inputs. */
 [data-theme="dark"] .field input, [data-theme="dark"] .field select, [data-theme="dark"] .field textarea, [data-theme="dark"] .df-input { background: var(--bg); border-color: var(--line); }
-/* Booking panel: the reference's roshan motif over the dark photo, fading toward the reading end. */
-[data-theme="dark"] .c-info { position: relative; isolation: isolate; }
-[data-theme="dark"] .c-info::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .12; background-color: #e5e1dd;
-  -webkit-mask-image: url(/images/brand/roshan-pattern.png), linear-gradient(to left, #000 20%, transparent 85%);
-  mask-image: url(/images/brand/roshan-pattern.png), linear-gradient(to left, #000 20%, transparent 85%);
-  -webkit-mask-size: 46px 87px, 100% 100%; mask-size: 46px 87px, 100% 100%;
-  -webkit-mask-repeat: repeat, no-repeat; mask-repeat: repeat, no-repeat;
-  -webkit-mask-composite: source-in; mask-composite: intersect;
-}
-[data-theme="dark"][dir="ltr"] .c-info::before, [dir="ltr"] [data-theme="dark"] .c-info::before {
-  -webkit-mask-image: url(/images/brand/roshan-pattern.png), linear-gradient(to right, #000 20%, transparent 85%);
-  mask-image: url(/images/brand/roshan-pattern.png), linear-gradient(to right, #000 20%, transparent 85%);
-}
-/* Footer: the reference's gold pattern band along its top edge. */
-[data-theme="dark"] .foot { padding-top: 112px; }
-[data-theme="dark"] .foot::after {
+/* Footer: the reference's gold pattern band along its top edge, in both modes (the footer is dark in each). */
+.foot { padding-top: 112px; }
+.foot::after {
   content: ""; position: absolute; inset: 0 0 auto; height: 64px; pointer-events: none; background-color: var(--brass); opacity: .45;
   -webkit-mask: url(/images/brand/roshan-pattern.png) 0 0 / 42px 78px repeat; mask: url(/images/brand/roshan-pattern.png) 0 0 / 42px 78px repeat;
 }
