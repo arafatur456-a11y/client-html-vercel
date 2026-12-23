@@ -60,7 +60,6 @@ export default async function ProjectPage({ params }: P) {
       <section className={p.slug === "shatt" ? "sec" : "sec sec-top"}>
         <div className="wrap">
           <div className="head">
-            <span className="eyebrow">{t.projects.eyebrow}</span>
             <h2>{t.pages.layouts.title}</h2>
             <p>{t.pages.layouts.lead}</p>
           </div>

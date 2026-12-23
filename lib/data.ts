@@ -130,18 +130,23 @@ const F = {
   nw: { ar: "شمالية غربية على شارع", en: "North-west, street-facing" },
 };
 
-const R = {
-  living: { ar: "صالة", en: "Living room" },
-  kitchen: { ar: "مطبخ", en: "Kitchen" },
-  majlis: { ar: "مجلس رجال", en: "Majlis" },
-  master: { ar: "غرفة ماستر", en: "Master bedroom" },
-  bed: { ar: "غرفة نوم", en: "Bedroom" },
-  beds2: { ar: "2 غرفة نوم", en: "2 bedrooms" },
-  balcony: { ar: "بلكون", en: "Balcony" },
-  bath: { ar: "دورة مياه", en: "Bathroom" },
-  baths3: { ar: "3 دورات مياه", en: "3 bathrooms" },
-  pantry: { ar: "بوفيه", en: "Pantry" },
-  terrace: { ar: "سطح", en: "Private terrace" },
+/** Room icons from the client's original HTML (public/images/icons/rooms), mapped as its roomIcon() did. */
+export type RoomIcon = "sofa" | "bed" | "bath" | "kitchen" | "buffet" | "balcony";
+export const roomIconUrl = (i: RoomIcon) => `/images/icons/rooms/${i}.png`;
+export type Room = L & { icon: RoomIcon };
+
+const R: Record<string, Room> = {
+  living: { ar: "صالة", en: "Living room", icon: "sofa" },
+  kitchen: { ar: "مطبخ", en: "Kitchen", icon: "kitchen" },
+  majlis: { ar: "مجلس رجال", en: "Majlis", icon: "sofa" },
+  master: { ar: "غرفة ماستر", en: "Master bedroom", icon: "bed" },
+  bed: { ar: "غرفة نوم", en: "Bedroom", icon: "bed" },
+  beds2: { ar: "2 غرفة نوم", en: "2 bedrooms", icon: "bed" },
+  balcony: { ar: "بلكون", en: "Balcony", icon: "balcony" },
+  bath: { ar: "دورة مياه", en: "Bathroom", icon: "bath" },
+  baths3: { ar: "3 دورات مياه", en: "3 bathrooms", icon: "bath" },
+  pantry: { ar: "بوفيه", en: "Pantry", icon: "buffet" },
+  terrace: { ar: "سطح", en: "Private terrace", icon: "balcony" },
 };
 
 export type Model = {
@@ -153,7 +158,7 @@ export type Model = {
   terrace?: number;
   price: number;
   facade: L;
-  rooms: L[];
+  rooms: Room[];
   plan: string;
   planW: number;
   planH: number;
@@ -168,7 +173,7 @@ export const MODELS: Model[] = [
   { key: "C", name: { ar: "نموذج C", en: "Model C" }, kind: "studio", area: 58, price: 225000, facade: F.west, rooms: [R.living, R.bath, R.balcony, R.pantry, R.bed], plan: "/images/plans/model-c.jpg", planW: 820, planH: 592 },
   { key: "D", name: { ar: "نموذج D", en: "Model D" }, kind: "2br", area: 89, price: 319000, facade: F.west, rooms: [R.living, R.bath, R.pantry, R.beds2], plan: "/images/plans/model-d.jpg", planW: 820, planH: 450 },
   { key: "E", name: { ar: "نموذج E", en: "Model E" }, kind: "3br", area: 130, price: 435000, facade: F.north, rooms: big, plan: "/images/plans/model-e.jpg", planW: 820, planH: 885 },
-  { key: "F", name: { ar: "نموذج F", en: "Model F" }, kind: "studio", area: 70, price: 210000, facade: F.inner, rooms: [R.living, R.bath, R.beds2, R.pantry], plan: "/images/plans/model-f.jpg", planW: 820, planH: 541 },
+  { key: "F", name: { ar: "نموذج F", en: "Model F" }, kind: "studio", area: 70, price: 210000, facade: F.inner, rooms: [R.living, R.bath, R.bed, R.pantry], plan: "/images/plans/model-f.jpg", planW: 820, planH: 541 },
   { key: "G", name: { ar: "نموذج G", en: "Model G" }, kind: "2br", area: 89, price: 299000, facade: F.inner, rooms: [R.living, R.bath, R.beds2, R.pantry], plan: "/images/plans/model-g.jpg", planW: 820, planH: 547 },
   { key: "R1", name: { ar: "روف 1", en: "Roof 1" }, kind: "roof", area: 139, built: 105, terrace: 34, price: 480000, facade: F.inner, rooms: roofRooms, plan: "/images/plans/roof-1.jpg", planW: 800, planH: 950 },
   { key: "R2", name: { ar: "روف 2", en: "Roof 2" }, kind: "roof", area: 159, built: 110, terrace: 49, price: 540000, facade: F.north, rooms: roofRooms, plan: "/images/plans/roof-2.jpg", planW: 1000, planH: 871 },
@@ -420,7 +425,7 @@ export const GUARANTEES: { years: string; item: L }[] = [
   { years: "10", item: { ar: "تأمين التعاونية", en: "Tawuniya insurance" } },
   { years: "3", item: { ar: "إضاءة وسباكة", en: "lighting and plumbing" } },
   { years: "3", item: { ar: "تمديد تكييف", en: "AC installation" } },
-  { years: "2", item: { ar: "اتحاد ملاك", en: "owners' association" } },
+  { years: "1", item: { ar: "اتحاد ملاك", en: "owners' association" } },
 ];
 
 /* ---------- testimonials — PLACEHOLDER: the original file has none ---------- */
@@ -559,8 +564,8 @@ export const ARTICLES: Article[] = [
       {
         h: { ar: "مدة الضمان لكل بند", en: "Warranty period per item" },
         p: {
-          ar: "25 سنة على القواطع والأفياش، و10 سنوات تأمين التعاونية، و3 سنوات على الإضاءة والسباكة، و3 سنوات على تمديد التكييف، وسنتان لاتحاد الملاك.",
-          en: "25 years on breakers and sockets, 10 years of Tawuniya insurance, 3 years on lighting and plumbing, 3 years on AC installation, and 2 years of owners' association.",
+          ar: "25 سنة على القواطع والأفياش، و10 سنوات تأمين التعاونية، و3 سنوات على الإضاءة والسباكة، و3 سنوات على تمديد التكييف، وسنة لاتحاد الملاك.",
+          en: "25 years on breakers and sockets, 10 years of Tawuniya insurance, 3 years on lighting and plumbing, 3 years on AC installation, and 1 year of owners' association.",
         },
       },
       {
