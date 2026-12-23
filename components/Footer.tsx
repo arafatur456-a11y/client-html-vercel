@@ -70,7 +70,10 @@ export default function Footer() {
                 {SITE.email && <li><a href={"mailto:" + SITE.email}>{SITE.email}</a></li>}
                 <li className="foot-addr">
                   <b>{t.footer.office}</b>
-                  <a href={SITE.office.mapUrl} target="_blank" rel="noopener">{tx(SITE.office.address, lang)}</a>
+                  <span>{tx(SITE.office.address, lang)}</span>
+                  <a className="link link-light foot-dir" href={SITE.office.mapUrl} target="_blank" rel="noopener">
+                    {t.footer.directions} <Icon name="arrow" size={14} className="flip" />
+                  </a>
                 </li>
               </ul>
             </div>
@@ -83,7 +86,7 @@ export default function Footer() {
             <Link href={href("/terms")}>{t.legal.terms}</Link>
             <Link href={href("/privacy")}>{t.legal.privacy}</Link>
           </nav>
-          <span>{t.footer.fal}: {SITE.fal} · {t.footer.wafi}: {SITE.wafi}</span>
+          <span>{t.footer.fal}: {SITE.fal}</span>
         </div>
     </footer>
   );

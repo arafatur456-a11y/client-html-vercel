@@ -22,7 +22,7 @@ const SLIDES: { img: string; pos: string; metrics: (lang: Lang) => string[]; cta
   { img: IMG.front, pos: "center 40%", metrics: (l) => [String(TOTAL_UNITS), String(countBy("available")), range(MIN_AREA, MAX_AREA, l)], cta: `/projects/${SHATT.slug}`, cta2: "/contact" },
   { img: IMG.angle, pos: "center 55%", metrics: (l) => [String(apts.length), areas(apts, l), money(from(apts), l)], cta: "/units", cta2: "/contact?model=A" },
   { img: IMG.living, pos: "center 60%", metrics: (l) => [String(roofs.length), areas(roofs, l), money(from(roofs), l)], cta: `/projects/${SHATT.slug}?type=roof#list`, cta2: "/contact?model=R1" },
-  { img: IMG.kitchen, pos: "center 50%", metrics: () => [String(featureCount), String(longest), "10"], cta: "/about#features", cta2: "/contact" },
+  { img: IMG.kitchen, pos: "center 50%", metrics: () => [String(featureCount), String(longest), "10"], cta: "/projects#features", cta2: "/contact" },
 ];
 
 /** Auto-playing slider at the top of the Home page. */

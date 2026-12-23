@@ -6,22 +6,23 @@ import { Suspense, useMemo } from "react";
 import { AREA_BANDS, KINDS, useLang, type AreaBand } from "./LangContext";
 import { Icon } from "./Icons";
 import ModelCard from "./ModelCard";
-import ProjectMap from "./ProjectMap";
+import FloorPlans from "./FloorPlans";
 import UnitsBoard from "./UnitsBoard";
-import { KIND_LABEL, MODELS, layoutStatus, type Kind, type LayoutStatus } from "@/lib/data";
+import { KIND_LABEL, MODELS, layoutStatus, UNIT_STATUSES, type Kind, type LayoutStatus } from "@/lib/data";
 
 type Status = LayoutStatus | "all";
-type View = "cards" | "units" | "map";
+type View = "cards" | "units";
 type Filters = { status: Status; type: Kind | "all"; area: AreaBand; q: string; view: View };
 
-const STATUSES: Status[] = ["all", "available", "pending", "sold"];
+const STATUSES: Status[] = ["all", ...UNIT_STATUSES];
 
 function read(sp: URLSearchParams | null): Filters {
   const g = (k: string) => sp?.get(k) ?? "";
   const status = STATUSES.includes(g("status") as Status) ? (g("status") as Status) : "all";
   const type = KINDS.includes(g("type") as Kind) ? (g("type") as Kind) : "all";
   const area = ["0", "1", "2", "3"].includes(g("area")) ? (g("area") as AreaBand) : "";
-  const view: View = g("view") === "map" || g("view") === "units" ? (g("view") as View) : "cards";
+  // Old ?view=map links fall back to the cards view (the map tab was removed).
+  const view: View = g("view") === "units" ? "units" : "cards";
   return { status, type, area, q: g("q"), view };
 }
 
@@ -75,15 +76,12 @@ function Explorer({ f }: { f: Filters }) {
             </button>
           ))}
         </div>
-        <div className="seg" role="group" aria-label={p.views.cards + " / " + p.views.units + " / " + p.views.map}>
+        <div className="seg" role="group" aria-label={p.views.cards + " / " + p.views.units}>
           <button type="button" aria-pressed={f.view === "cards"} onClick={() => set({ view: "cards" })}>
             <Icon name="grid" size={16} /> {p.views.cards}
           </button>
           <button type="button" aria-pressed={f.view === "units"} onClick={() => set({ view: "units" })}>
             <Icon name="units" size={16} /> {p.views.units}
-          </button>
-          <button type="button" aria-pressed={f.view === "map"} onClick={() => set({ view: "map" })}>
-            <Icon name="pin" size={16} /> {p.views.map}
           </button>
         </div>
       </div>
@@ -117,10 +115,11 @@ function Explorer({ f }: { f: Filters }) {
         </div>
       </div>
 
-      {f.view === "map" ? (
-        <ProjectMap bare />
-      ) : f.view === "units" ? (
-        <UnitsBoard key={f.status} initial={f.status} />
+      {f.view === "units" ? (
+        <>
+          <UnitsBoard key={f.status} initial={f.status} />
+          <FloorPlans lang={lang} />
+        </>
       ) : list.length === 0 ? (
         <div className="empty">
           <p>{t.projects.none}</p>

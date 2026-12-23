@@ -1,6 +1,7 @@
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import UnitsBoard from "@/components/UnitsBoard";
+import FloorPlans from "@/components/FloorPlans";
 import LeadBanner from "@/components/LeadBanner";
 import { Icon } from "@/components/Icons";
 import { IMG, SHATT, tx } from "@/lib/data";
@@ -29,16 +30,7 @@ export default async function UnitsPage({ params }: PageProps) {
             </Link>
           </div>
           <UnitsBoard />
-          <div className="plans2">
-            <figure>
-              <img src={IMG.floor} alt={lang === "ar" ? "مخطط الدور المتكرر" : "Typical floor plan"} width={900} height={892} loading="lazy" />
-              <figcaption>{lang === "ar" ? "الدور المتكرر: النماذج A–G" : "Typical floor: models A–G"}</figcaption>
-            </figure>
-            <figure>
-              <img src={IMG.roofs} alt={lang === "ar" ? "مخطط الملحق والروفات" : "Annex and roof homes plan"} width={1000} height={983} loading="lazy" />
-              <figcaption>{lang === "ar" ? "الملحق: روف 1–4" : "Annex: Roof 1–4"}</figcaption>
-            </figure>
-          </div>
+          <FloorPlans lang={lang} />
         </div>
       </section>
       <LeadBanner />

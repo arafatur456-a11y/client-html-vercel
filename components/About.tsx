@@ -4,9 +4,10 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useLang } from "./LangContext";
 import { Icon } from "./Icons";
+import BrandLockup from "./BrandLockup";
 import { FEATURE_GROUPS, IMG, tx } from "@/lib/data";
 
-export default function About({ more = "/about", moreLabel }: { more?: string; moreLabel?: string }) {
+export default function About({ more = "/projects#shatt", moreLabel }: { more?: string; moreLabel?: string }) {
   const { t, lang, href } = useLang();
   return (
     <section className="sec" id="about">
@@ -15,11 +16,9 @@ export default function About({ more = "/about", moreLabel }: { more?: string; m
           {/* The client's renders have transparent wavy edges, so they are shown zoomed in as backgrounds. */}
           <div className="col-main" role="img" aria-label={t.hero.slides[0]} style={{ backgroundImage: `url(${IMG.front})` }} />
           <div className="col-sub" role="img" aria-label={t.hero.slides[1]} style={{ backgroundImage: `url(${IMG.angle})` }} />
-          <div className="col-badge">
-            <b>{t.about.badgeN}</b>
-            <span>{t.about.badgeL}</span>
+          <div className="col-logo">
+            <BrandLockup lang={lang} />
           </div>
-          <img className="col-logo" src={IMG.shattLogo} alt="" width={322} height={180} loading="lazy" />
         </div>
         <div className="about-txt">
           <span className="eyebrow">{t.about.eyebrow}</span>

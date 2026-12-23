@@ -66,7 +66,7 @@ function ContactCard({ id, init }: { id: string; init: Init }) {
 
   const info = [
     { icon: <Icon name="phone" size={18} />, label: t.contact.phone, value: fmtPhone(SITE.phone), href: "tel:+" + SITE.phone },
-    { icon: <WhatsAppSvg size={18} />, label: t.contact.wa, value: fmtPhone(SITE.whatsapp), href: waUrl(t.waHello) },
+    { icon: <Icon name="phone" size={18} />, label: t.contact.phone, value: fmtPhone(SITE.whatsapp), href: "tel:+" + SITE.whatsapp },
     ...(SITE.email ? [{ icon: <Icon name="mail" size={18} />, label: t.contact.email, value: SITE.email, href: "mailto:" + SITE.email }] : []),
     { icon: <Icon name="pin" size={18} />, label: t.contact.address, value: tx(SITE.office.address, lang), href: SITE.office.mapUrl },
     { icon: <Icon name="home" size={18} />, label: t.footer.site, value: tx(SITE.site.address, lang), href: SITE.site.mapUrl },
@@ -82,7 +82,7 @@ function ContactCard({ id, init }: { id: string; init: Init }) {
             <p>{t.contact.lead}</p>
             <ul className="c-list">
               {info.map((i) => (
-                <li key={i.label}>
+                <li key={i.href}>
                   <span className="c-ic">{i.icon}</span>
                   <span>
                     <small>{i.label}</small>

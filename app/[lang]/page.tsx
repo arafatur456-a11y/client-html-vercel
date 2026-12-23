@@ -6,7 +6,6 @@ import LayoutsTeaser from "@/components/LayoutsTeaser";
 import Process from "@/components/Process";
 import Testimonials from "@/components/Testimonials";
 import Articles from "@/components/Articles";
-import LeadBanner from "@/components/LeadBanner";
 import Faq from "@/components/Faq";
 import Contact from "@/components/Contact";
 
@@ -21,7 +20,6 @@ export default function Home() {
       <Process />
       <Testimonials />
       <Articles />
-      <LeadBanner />
       <Faq />
       <Contact />
     </>
