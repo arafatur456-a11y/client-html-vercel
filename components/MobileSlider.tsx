@@ -3,6 +3,7 @@
 import { Children, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLang } from "./LangContext";
 import { Icon } from "./Icons";
+import { useAutoplay } from "@/lib/useAutoplay";
 
 /**
  * A grid on desktop, a swipeable one-by-one slider on small screens (CSS scroll-snap, so touch and
@@ -13,15 +14,19 @@ export default function MobileSlider({
   className,
   as: Tag = "div",
   label,
+  autoplay = false,
   children,
 }: {
   className: string;
   as?: "div" | "ol" | "ul";
   label: string;
+  /** Advance on its own (slider mode only), looping back to the first slide. */
+  autoplay?: boolean;
   children: ReactNode;
 }) {
   const { t } = useLang();
   const track = useRef<HTMLElement | null>(null);
+  const root = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
   const n = Children.count(children);
 
@@ -56,8 +61,14 @@ export default function MobileSlider({
     el.scrollBy({ left: r.left + r.width / 2 - (el.getBoundingClientRect().left + el.clientWidth / 2), behavior: reduce ? "auto" : "smooth" });
   };
 
+  useAutoplay(root, () => {
+    const el = track.current;
+    // Only while the grid is actually a slider (small screens).
+    if (el && el.scrollWidth > el.clientWidth + 1) go((i + 1) % n);
+  }, { enabled: autoplay });
+
   return (
-    <div className="msl" role="region" aria-roledescription="carousel" aria-label={label}>
+    <div className="msl" ref={root} role="region" aria-roledescription="carousel" aria-label={label}>
       <Tag ref={track as never} className={className + " msl-track"}>
         {children}
       </Tag>

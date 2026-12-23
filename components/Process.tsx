@@ -16,7 +16,7 @@ export default function Process() {
           <h2>{t.process.title}</h2>
           <p>{t.process.lead}</p>
         </div>
-        <MobileSlider as="ol" className="steps" label={t.process.title}>
+        <MobileSlider as="ol" className="steps" label={t.process.title} autoplay>
           {t.process.steps.map((s, k) => (
             <li className="step" key={s.t}>
               <span className="step-ic"><Icon name={ICONS[k]} size={24} /></span>

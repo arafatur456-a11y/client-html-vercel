@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { useLang } from "./LangContext";
 import { Icon } from "./Icons";
 import { PARTNERS, TESTIMONIALS, tx } from "@/lib/data";
+import { useAutoplay } from "@/lib/useAutoplay";
 
 export default function Testimonials() {
   const { t, lang } = useLang();
@@ -19,8 +20,18 @@ export default function Testimonials() {
     el.scrollBy({ left: dir * sign * step, behavior: "smooth" });
   };
 
+  // Auto-advance one card at a time; from the last card, glide back to the first.
+  const section = useRef<HTMLElement>(null);
+  useAutoplay(section, () => {
+    const el = track.current;
+    if (!el || el.scrollWidth <= el.clientWidth + 1) return;
+    const atEnd = Math.abs(el.scrollLeft) + el.clientWidth >= el.scrollWidth - 4;
+    if (atEnd) el.scrollTo({ left: 0, behavior: "smooth" });
+    else move(1);
+  });
+
   return (
-    <section className="sec sec-alt" id="testimonials">
+    <section className="sec sec-alt" id="testimonials" ref={section}>
       <div className="wrap">
         <div className="head head-row">
           <div>

@@ -2,7 +2,7 @@
 
 import { useLang } from "./LangContext";
 import { Icon, WhatsAppSvg } from "./Icons";
-import { waUrl } from "@/lib/data";
+import WaPicker from "./WaPicker";
 import { FAQ } from "@/lib/i18n";
 
 export default function Faq() {
@@ -14,9 +14,9 @@ export default function Faq() {
           <span className="eyebrow">{t.faq.eyebrow}</span>
           <h2>{t.faq.title}</h2>
           <p>{t.faq.lead}</p>
-          <a className="btn btn-wa" href={waUrl(t.waHello)} target="_blank" rel="noopener noreferrer">
+          <WaPicker className="btn btn-wa">
             <WhatsAppSvg size={18} /> {t.faq.ask}
-          </a>
+          </WaPicker>
         </div>
         <div className="faq-list">
           {FAQ[lang].map((f, k) => (
