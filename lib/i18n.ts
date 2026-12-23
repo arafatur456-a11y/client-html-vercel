@@ -143,11 +143,12 @@ const ar = {
   process: {
     eyebrow: "رحلة التملك",
     title: "أربع خطوات إلى منزلك الجديد",
+    lead: "رحلة تملّك سهلة وواضحة، تبدأ باختيار وحدتك السكنية وتنتهي باستلام منزلك.",
     steps: [
-      { t: "اختر وحدتك", d: "تصفّح النماذج وحالة الوحدات واختر ما يناسب أسرتك." },
-      { t: "المعاينة", d: "احجز زيارة أو تجوّل افتراضيًا 360° داخل الشقة." },
-      { t: "التعاقد والتمويل", d: "نساعدك في اختيار التمويل المناسب وترتيب الدفعات." },
-      { t: "الاستلام والضمان", d: "استلم وحدتك بضمانات تصل إلى 25 سنة واتحاد ملاك." },
+      { t: "اختر وحدتك السكنية", d: "استعرض الوحدات المتاحة والمخططات والمساحات، واختر ما يناسب تطلعاتك." },
+      { t: "احجز وحدتك", d: "تواصل مع فريق المبيعات لاستكمال إجراءات الحجز والاطلاع على تفاصيل الأسعار وخطط السداد." },
+      { t: "وقّع عقد البيع", d: "استكمل الإجراءات التعاقدية وفق آلية البيع على الخارطة وجدول الدفعات المعتمد." },
+      { t: "استلم منزلك الجديد", d: "تابع مراحل الإنجاز حتى اكتمال المشروع واستلام وحدتك وفق الموعد التعاقدي." },
     ],
   },
   testimonials: {
@@ -462,11 +463,12 @@ const en: Dict = {
   process: {
     eyebrow: "Your path to ownership",
     title: "4 steps to your new home",
+    lead: "A simple, clear path to ownership: it starts with choosing your home and ends with receiving it.",
     steps: [
-      { t: "Choose your unit", d: "Browse layouts and live availability, and pick what suits your family." },
-      { t: "View it", d: "Book a site visit or take the 360° virtual tour of the apartment." },
-      { t: "Contract & finance", d: "We help you choose the right financing and arrange your payments." },
-      { t: "Handover & care", d: "Receive your home with guarantees of up to 25 years and an owners' association." },
+      { t: "Choose your home", d: "Browse the available units, floor plans and sizes, and choose the one that fits your plans." },
+      { t: "Reserve your unit", d: "Contact our sales team to complete your reservation and go over prices and payment plans." },
+      { t: "Sign the sale contract", d: "Complete the contract under the off-plan sale process and the approved payment schedule." },
+      { t: "Receive your new home", d: "Follow construction progress until the project is complete and receive your unit on the contractual date." },
     ],
   },
   testimonials: {

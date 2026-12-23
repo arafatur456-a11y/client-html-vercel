@@ -24,9 +24,9 @@ statically generated (48 HTML files). `/` redirects to `/ar`.
 
 | Path (after `/ar` or `/en`) | Page |
 | --- | --- |
-| `` (home) | Auto-playing slider hero (`01 / 04` counter, segmented progress bar with slide titles, previous/next arrows; pauses on hover or focus over the controls), stats, map with nearby landmarks, about teaser, 6 layout cards, process, testimonials, articles, lead banner, FAQ, booking form |
+| `` (home) | Auto-playing slider hero (`01 / 04` counter, segmented progress bar with slide titles, previous/next arrows; pauses on hover or focus over the controls), stats, map with nearby landmarks, company section, 4-step ownership journey, testimonials, articles, FAQ, booking form |
 | `/about` | Wasm story, stats, process |
-| `/projects` | The client's original hero (logo, headline, CTAs, facts) with a Shatt card: status, address, key figures, overview. Below it, the Shatt story, all features and the guarantees (moved from About), then the **project cards**: search, status tabs (All plus only the statuses the projects have, today Under development), unit-type filter, Cards / Map views |
+| `/projects` | The client's original hero (logo, headline, CTAs, facts) with a Shatt card: status, address, key figures, overview. Below it, the company section, the Shatt story, all features and the guarantees (moved from About), then the **project cards**: search, status tabs (All plus only the statuses the projects have, today Under development), unit-type filter, Cards / Map views |
 | `/projects/shatt` | The Shatt project: summary strip, the **layouts explorer** (search, status tabs, unit-type and area filters, Cards / Units views; Units shows the floor plans under the board), location with directions and nearby-landmark links |
 | `/projects/shatt/[layout]` | One layout (`model-a` … `model-g`, `roof-1` … `roof-4`): floor plan, price, specs, rooms, its units, booking and WhatsApp buttons, similar layouts |
 | `/units` | Floor-by-floor status of all 32 units with an All / Available / Pending / Reserved / Sold filter, plus the typical-floor and annex plans |

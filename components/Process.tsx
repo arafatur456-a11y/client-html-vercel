@@ -3,7 +3,7 @@
 import { useLang } from "./LangContext";
 import { Icon, type IconName } from "./Icons";
 
-const ICONS: IconName[] = ["search", "eye", "doc", "key"];
+const ICONS: IconName[] = ["search", "calendar", "doc", "key"];
 
 export default function Process() {
   const { t } = useLang();
@@ -13,13 +13,18 @@ export default function Process() {
         <div className="head head-center">
           <span className="eyebrow">{t.process.eyebrow}</span>
           <h2>{t.process.title}</h2>
+          <p>{t.process.lead}</p>
         </div>
         <ol className="steps">
           {t.process.steps.map((s, k) => (
             <li className="step" key={s.t}>
               <span className="step-ic"><Icon name={ICONS[k]} size={24} /></span>
-              <span className="step-n">{String(k + 1).padStart(2, "0")}</span>
-              <b>{s.t}</b>
+              {/* "01 | title": a flex row, so the number leads in reading order (right in Arabic, left in English). */}
+              <b className="step-t">
+                <span className="step-n">{String(k + 1).padStart(2, "0")}</span>
+                <span className="step-sep" aria-hidden="true" />
+                <span>{s.t}</span>
+              </b>
               <p>{s.d}</p>
             </li>
           ))}

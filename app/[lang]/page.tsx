@@ -2,7 +2,6 @@ import HomeSlider from "@/components/HomeSlider";
 import Stats from "@/components/Stats";
 import ProjectMap from "@/components/ProjectMap";
 import About from "@/components/About";
-import LayoutsTeaser from "@/components/LayoutsTeaser";
 import Process from "@/components/Process";
 import Testimonials from "@/components/Testimonials";
 import Articles from "@/components/Articles";
@@ -16,7 +15,6 @@ export default function Home() {
       <Stats />
       <ProjectMap />
       <About />
-      <LayoutsTeaser />
       <Process />
       <Testimonials />
       <Articles />
