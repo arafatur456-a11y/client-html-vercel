@@ -36,6 +36,8 @@ const P: Record<string, string> = {
   calCheck: "M4 5.5h16V20H4zM4 10h16M8.5 3v4M15.5 3v4M9 15l2 2 4-4.5",
   contract: "M6 3h8.5L19 7.5V21H6zM14 3v5h5M9 12h7M9 15.5h4M13.5 19c1-.9 1.7-1.6 2.3-1.6.7 0 .5 1.1 1.2 1.1.4 0 .8-.3 1-.5",
   handover: "M3.5 11 12 4l8.5 7M5.5 9.5V20h13V9.5M10 20v-5.5h4V20",
+  // A key lying flat: round bow with a hole, shaft and two bits.
+  keyFlat: "M7.5 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7ZM7.5 12h.01M11 12h10M17.5 12v3M20.5 12v2",
 };
 
 export type IconName = keyof typeof P;

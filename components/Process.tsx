@@ -4,7 +4,7 @@ import { useLang } from "./LangContext";
 import { Icon, type IconName } from "./Icons";
 import MobileSlider from "./MobileSlider";
 
-const ICONS: IconName[] = ["plan", "calCheck", "contract", "handover"];
+const ICONS: IconName[] = ["search", "calCheck", "contract", "keyFlat"];
 
 export default function Process() {
   const { t } = useLang();
