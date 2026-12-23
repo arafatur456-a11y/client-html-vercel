@@ -30,7 +30,7 @@ export default function ProjectMap({ bare = false }: { bare?: boolean }) {
   /** Rich popup card for a project pin; a plain one for landmarks. */
   const popupHtml = (it: Item) => {
     if (it.kind === "poi") {
-      return `<div class="mp mp-poi" dir="${t.dir}"><b>${esc(tx(it.p.name, lang))}</b><span>${esc(t.map.landmark)} · ${esc(tx(it.p.time, lang))} ${esc(t.map.drive)}</span><a class="link" href="${esc(it.p.url)}" target="_blank" rel="noopener">${esc(t.map.directions)}</a></div>`;
+      return `<div class="mp mp-poi" dir="${t.dir}"><b>${esc(tx(it.p.name, lang))}</b><span>${esc(t.map.landmark)} · ${esc(tx(it.p.time, lang))} ${esc(t.map.drive)}</span><a class="link" href="${esc(it.p.url)}" target="_blank" rel="noopener noreferrer">${esc(t.map.directions)}</a></div>`;
     }
     const p = it.p;
     const specs = [
@@ -45,7 +45,7 @@ export default function ProjectMap({ bare = false }: { bare?: boolean }) {
         <b>${esc(tx(p.name, lang))}</b>
         <small>${esc(tx(p.address, lang))}</small>
         <ul>${specs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-        <a class="link mp-dir" href="${esc(p.mapUrl)}" target="_blank" rel="noopener">${esc(t.map.directions)}</a>
+        <a class="link mp-dir" href="${esc(p.mapUrl)}" target="_blank" rel="noopener noreferrer">${esc(t.map.directions)}</a>
         <div class="mp-foot"><span>${esc(t.map.from)} <b>${esc(money(p.priceFrom, lang))}</b></span>
         <a class="btn btn-brass btn-sm" data-nav href="${href("/projects/" + p.slug)}">${esc(t.map.details)}</a></div>
       </div>
@@ -147,7 +147,7 @@ export default function ProjectMap({ bare = false }: { bare?: boolean }) {
           <i className="lg lg-poi" /> {t.map.landmark}
         </li>
       </ul>
-      <a className="link map-open" href={PROJECTS[0].mapUrl} target="_blank" rel="noopener">
+      <a className="link map-open" href={PROJECTS[0].mapUrl} target="_blank" rel="noopener noreferrer">
         <Icon name="pin" size={16} /> {t.map.open}
       </a>
       </div>
@@ -184,7 +184,7 @@ export default function ProjectMap({ bare = false }: { bare?: boolean }) {
                     </span>
                     <span className="ml-time">{tx(it.p.time, lang)}</span>
                   </button>
-                  <a className="ml-go" href={it.p.url} target="_blank" rel="noopener" aria-label={`${t.map.directions}: ${tx(it.p.name, lang)}`} title={t.map.directions}>
+                  <a className="ml-go" href={it.p.url} target="_blank" rel="noopener noreferrer" aria-label={`${t.map.directions}: ${tx(it.p.name, lang)}`} title={t.map.directions}>
                     <Icon name="arrow" size={16} className="flip" />
                   </a>
                 </div>

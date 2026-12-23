@@ -72,7 +72,7 @@ export default async function ProjectPage({ params }: P) {
             <span className="eyebrow">{t.pages.project.location}</span>
             <h2>{tx(p.address, lang)}</h2>
             <p className="ploc-lead">{t.map.lead}</p>
-            <a className="btn btn-dark" href={p.mapUrl} target="_blank" rel="noopener">
+            <a className="btn btn-dark" href={p.mapUrl} target="_blank" rel="noopener noreferrer">
               <Icon name="pin" size={18} /> {t.pages.project.directions}
             </a>
           </div>
@@ -81,7 +81,7 @@ export default async function ProjectPage({ params }: P) {
             <ul className="ploc-list">
               {POI.map((x) => (
                 <li key={x.name.en}>
-                  <a href={x.url} target="_blank" rel="noopener">
+                  <a href={x.url} target="_blank" rel="noopener noreferrer">
                     <span className="ploc-name">{tx(x.name, lang)}</span>
                     <span className="ploc-time">{tx(x.time, lang)} {t.map.drive}</span>
                     <Icon name="arrow" size={16} className="flip" />

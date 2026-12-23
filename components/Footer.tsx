@@ -32,7 +32,7 @@ export default function Footer() {
               <div className="socials">
                 {SOCIAL.map((k) =>
                   SITE.social[k] ? (
-                    <a key={k} className="soc" href={SITE.social[k]} target="_blank" rel="noopener" aria-label={t.social[k]}>
+                    <a key={k} className="soc" href={SITE.social[k]} target="_blank" rel="noopener noreferrer" aria-label={t.social[k]}>
                       <SocialSvg name={k} />
                     </a>
                   ) : (
@@ -51,7 +51,7 @@ export default function Footer() {
               <h3>{t.footer.services}</h3>
               <ul>
                 {services.map(([h, l, ext]) => (
-                  <li key={l}>{ext ? <a href={h} target="_blank" rel="noopener">{l}</a> : <Link href={h}>{l}</Link>}</li>
+                  <li key={l}>{ext ? <a href={h} target="_blank" rel="noopener noreferrer">{l}</a> : <Link href={h}>{l}</Link>}</li>
                 ))}
               </ul>
             </nav>
@@ -70,7 +70,7 @@ export default function Footer() {
                 <li className="foot-addr">
                   <b>{t.footer.office}</b>
                   <span>{tx(SITE.office.address, lang)}</span>
-                  <a className="link link-light foot-dir" href={SITE.office.mapUrl} target="_blank" rel="noopener">
+                  <a className="link link-light foot-dir" href={SITE.office.mapUrl} target="_blank" rel="noopener noreferrer">
                     {t.footer.directions} <Icon name="arrow" size={14} className="flip" />
                   </a>
                 </li>

@@ -14,7 +14,7 @@ export default function Faq() {
           <span className="eyebrow">{t.faq.eyebrow}</span>
           <h2>{t.faq.title}</h2>
           <p>{t.faq.lead}</p>
-          <a className="btn btn-wa" href={waUrl(t.waHello)} target="_blank" rel="noopener">
+          <a className="btn btn-wa" href={waUrl(t.waHello)} target="_blank" rel="noopener noreferrer">
             <WhatsAppSvg size={18} /> {t.faq.ask}
           </a>
         </div>

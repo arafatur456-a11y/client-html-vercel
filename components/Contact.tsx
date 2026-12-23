@@ -103,7 +103,7 @@ function ContactCard({ id, init }: { id: string; init: Init }) {
                   <span className="c-ic">{i.icon}</span>
                   <span>
                     <small>{i.label}</small>
-                    <a href={i.href} {...(i.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>
+                    <a href={i.href} {...(i.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                       {i.href.startsWith("tel") || i.href.includes("wa.me") ? <bdi dir="ltr">{i.value}</bdi> : i.value}
                     </a>
                   </span>
@@ -174,7 +174,7 @@ function ContactCard({ id, init }: { id: string; init: Init }) {
               {url && (
                 <div className="result">
                   <p>{t.contact.ready}</p>
-                  <a className="btn btn-wa" href={url} target="_blank" rel="noopener"><WhatsAppSvg size={18} /> {t.contact.open}</a>
+                  <a className="btn btn-wa" href={url} target="_blank" rel="noopener noreferrer"><WhatsAppSvg size={18} /> {t.contact.open}</a>
                 </div>
               )}
             </div>

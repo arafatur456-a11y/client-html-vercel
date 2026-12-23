@@ -66,7 +66,7 @@ export default function Navbar() {
         <div className="nav-tools">
           <NavContact onOpen={() => setOpen(false)} />
           {SITE.social.facebook && (
-            <a className="nav-ic nav-fb" href={SITE.social.facebook} target="_blank" rel="noopener" aria-label={t.social.facebook}>
+            <a className="nav-ic nav-fb" href={SITE.social.facebook} target="_blank" rel="noopener noreferrer" aria-label={t.social.facebook}>
               <SocialSvg name="facebook" size={18} />
             </a>
           )}

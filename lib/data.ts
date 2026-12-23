@@ -274,9 +274,9 @@ export const FLOOR_NOTE: Record<number, L> = {
 export const PROJECT_COORDS: [number, number] = [21.778245, 39.06952];
 
 export type PoiIcon = "wave" | "hospital" | "stadium" | "tower" | "plane";
-const gmaps = (q: string) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+/** Landmarks near Shatt: `url` is the client's Google Maps link, used by the map list, the marker popups and the project page. */
 export const POI: { name: L; icon: PoiIcon; time: L; coords: [number, number]; url: string }[] = [
-  { name: { ar: "كورنيش أبحر الشمالية", en: "North Obhur Corniche" }, icon: "wave", time: { ar: "5 دقائق", en: "5 min" }, coords: [21.7655, 39.0985], url: gmaps("كورنيش أبحر الشمالية، جدة") },
+  { name: { ar: "كورنيش أبحر الشمالية", en: "North Obhur Corniche" }, icon: "wave", time: { ar: "5 دقائق", en: "5 min" }, coords: [21.770198, 39.055399], url: "https://www.google.com/maps?q=21.770198,39.055399" },
   { name: { ar: "مجمع الملك عبدالله الطبي", en: "King Abdullah Medical Complex" }, icon: "hospital", time: { ar: "7 دقائق", en: "7 min" }, coords: [21.7375, 39.1585], url: "https://maps.app.goo.gl/mZos3HYDxkwDqsxf7" },
   { name: { ar: "ملعب الجوهرة", en: "Al-Jawhara Stadium" }, icon: "stadium", time: { ar: "12 دقيقة", en: "12 min" }, coords: [21.7631, 39.1648], url: "https://maps.app.goo.gl/SaMGzFhERvck69sm9" },
   { name: { ar: "برج جدة", en: "Jeddah Tower" }, icon: "tower", time: { ar: "15 دقيقة", en: "15 min" }, coords: [21.7339, 39.0989], url: "https://maps.app.goo.gl/5TYSqAUbDso9tkCy8" },
